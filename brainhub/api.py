@@ -7,6 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from .config import MAX_IMAGE_BYTES, WEB_ROOT
 from .orchestrator import BrainHub
 from .vision import analyze_image
+from .workspace import Workspace
 
 
 class BrainHubHandler(BaseHTTPRequestHandler):
@@ -43,7 +44,7 @@ class BrainHubHandler(BaseHTTPRequestHandler):
         self._send(404, {"error": "Route inconnue"})
 
     def do_POST(self):
-        if self.path not in {"/chat", "/vision"}:
+        if self.path not in {"/chat", "/vision", "/workspace"}:
             self._send(404, {"error": "Route inconnue"})
             return
         try:
@@ -63,6 +64,7 @@ class BrainHubHandler(BaseHTTPRequestHandler):
         if not isinstance(payload, dict):
             self._send(400, {"error": "Un objet JSON est requis"})
             return
+
         if self.path == "/chat":
             message = payload.get("message")
             if not isinstance(message, str) or len(message) > 12000:
@@ -78,6 +80,35 @@ class BrainHubHandler(BaseHTTPRequestHandler):
                 ],
             })
             return
+
+        if self.path == "/workspace":
+            action = payload.get("action")
+            path = payload.get("path", ".")
+            workspace = Workspace()
+            try:
+                if action == "list":
+                    result = {"items": workspace.list_files(path)}
+                elif action == "read":
+                    result = {"content": workspace.read_text(path)}
+                elif action == "write":
+                    content = payload.get("content")
+                    if not isinstance(content, str):
+                        self._send(400, {"error": "Le champ content doit être du texte"})
+                        return
+                    saved = workspace.write_text(path, content, approved=payload.get("approved") is True)
+                    result = {"saved": saved}
+                else:
+                    self._send(400, {"error": "Action attendue : list, read ou write"})
+                    return
+            except PermissionError as exc:
+                self._send(403, {"error": str(exc)})
+                return
+            except (OSError, ValueError) as exc:
+                self._send(400, {"error": str(exc)})
+                return
+            self._send(200, result)
+            return
+
         encoded = payload.get("image_base64")
         filename = payload.get("filename", "image")
         if not isinstance(encoded, str) or len(encoded) > limit:
