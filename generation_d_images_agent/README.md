@@ -34,6 +34,6 @@ Un modèle neuronal préentraîné ne peut pas être honnêtement déclaré « p
 
 - Aucun téléchargement réseau à l'inférence.
 - Aucun fichier de modèle préentraîné requis pour ces moteurs.
-- Dimensions : 64 à 1 024 pixels par côté.
+- Dimensions : moteur `scene` de 128 à 768 pixels par côté (limite de son moteur existant) ; moteurs `bloom` et `fractal` de 64 à 1 024 pixels par côté.
 - Sortie PNG reproductible par prompt et seed.
 - Ce dossier n'est pas ajouté à `agents/registry.py`.

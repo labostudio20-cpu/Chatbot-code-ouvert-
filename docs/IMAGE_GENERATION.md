@@ -14,7 +14,7 @@ python -m brainhub.cli generate "art abstrait néon" --engine bloom --seed 42 --
 python -m brainhub.cli generate "fractale de Mandelbrot" --engine fractal --output fractale.png
 ```
 
-`--engine auto` sélectionne selon les termes de la consigne. Le moteur `scene` reste le choix par défaut pour un sujet concret. Les dimensions sont limitées par le moteur à 1 024 pixels maximum par côté, puis contrôlées par chaque backend.
+`--engine auto` sélectionne selon les termes de la consigne. Le moteur `scene` reste le choix par défaut pour un sujet concret. Les moteurs `bloom` et `fractal` acceptent de 64 à 1 024 pixels par côté ; le moteur de scènes existant accepte de 128 à 768 pixels par côté.
 
 Le parseur de prompts pondérés reconnaît les groupes `(mot)`, `[mot]` et `(mot:1.3)`. Les pondérations sont exposées dans les métadonnées ; elles ne transforment pas les moteurs procéduraux en réseaux sémantiques.
 

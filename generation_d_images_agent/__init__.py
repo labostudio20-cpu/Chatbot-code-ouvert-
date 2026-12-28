@@ -21,6 +21,8 @@ def generate_image(prompt:str,width:int=512,height:int=512,engine:str="auto",see
         elif any(word in lowered for word in ("abstrait","abstraite","bloom","néon abstrait","nebuleuse","nébuleuse")): selected="bloom"
         else: selected="scene"
     if selected=="scene":
+        if not 128 <= width <= 768 or not 128 <= height <= 768:
+            raise ValueError("Le moteur scene accepte des dimensions comprises entre 128 et 768 pixels par côté.")
         from brainhub.image_generation.procedural import render_image
         raw,metadata=render_image(prompt,width,height,chosen_seed)
         metadata={**metadata,"engine":"procedural-scene","seed":chosen_seed,"generation_folder":"generation_d_images_agent"}

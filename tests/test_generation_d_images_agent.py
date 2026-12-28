@@ -17,7 +17,7 @@ class GenerationImagesFolderTests(unittest.TestCase):
         ]
         for prompt, engine, expected in cases:
             with self.subTest(engine=engine):
-                data, metadata = generate_image(prompt, 128, 96, engine=engine, seed=7)
+                data, metadata = generate_image(prompt, 128, 128, engine=engine, seed=7)
                 self.assertTrue(data.startswith(b"\x89PNG\r\n\x1a\n"))
                 self.assertEqual(metadata["engine"], expected)
                 self.assertFalse(metadata.get("weights_required", False))
