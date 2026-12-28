@@ -7,6 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from .config import MAX_IMAGE_BYTES, WEB_ROOT
 from .orchestrator import BrainHub
 from .vision import analyze_image
+from .language_bridge import translate_seeded
 from .workspace import Workspace
 
 
@@ -44,7 +45,7 @@ class BrainHubHandler(BaseHTTPRequestHandler):
         self._send(404, {"error": "Route inconnue"})
 
     def do_POST(self):
-        if self.path not in {"/chat", "/vision", "/workspace", "/generate", "/transform"}:
+        if self.path not in {"/chat", "/vision", "/workspace", "/generate", "/transform", "/translate"}:
             self._send(404, {"error": "Route inconnue"})
             return
         try:
@@ -120,6 +121,21 @@ class BrainHubHandler(BaseHTTPRequestHandler):
                 "data_base64": base64.b64encode(transformed).decode("ascii"),
                 "metadata": metadata,
             })
+            return
+
+        if self.path == "/translate":
+            text_value = payload.get("text")
+            target_language = payload.get("target_language")
+            if not isinstance(text_value, str) or not text_value.strip() or len(text_value) > 2000:
+                self._send(400, {"error": "Le champ text doit contenir 1 à 2 000 caractères"})
+                return
+            if not isinstance(target_language, str) or len(target_language) > 40:
+                self._send(400, {"error": "target_language invalide"})
+                return
+            try:
+                self._send(200, translate_seeded(text_value, target_language))
+            except ValueError as exc:
+                self._send(400, {"error": str(exc)})
             return
 
         if self.path == "/chat":

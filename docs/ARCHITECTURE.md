@@ -43,7 +43,7 @@ SQLite stocke les messages par identifiant de conversation. Les spécialistes ut
 
 ## Vision
 
-Pillow décode les images et calcule des propriétés simples. Pytesseract peut appeler Tesseract pour l'OCR si le programme et les langues sont installés. Cela n'effectue pas une compréhension générale de scène. La vision sémantique demande un modèle entraîné.
+Pillow et NumPy calculent les couleurs, les contours, des régions connexes et leurs rectangles normalisés ; de petits crops séparés sont renvoyés et exportables. Tesseract ajoute l'OCR et les rectangles des mots. La segmentation colorimétrique n'est pas une détection sémantique. Un CNN compact optionnel peut être entraîné depuis une initialisation aléatoire sur des crops locaux étiquetés. Sans checkpoint, les labels restent absents et la modération reste `not_classified`.
 
 ## Génération et transformation sans poids
 
@@ -67,3 +67,19 @@ Les snapshots générés par l'entraînement sont enregistrés localement. La g�
 - L'écriture dans l'espace de travail exige une approbation.
 - Aucun shell arbitraire ou évaluation de code utilisateur n'est exécuté.
 - Le backend StyleGAN2 ne télécharge pas de poids ni de datasets.
+
+
+## Pont linguistique trilingue
+
+`brainhub/language_bridge.py` reprend les graines des fichiers Cerveau V3 : `Hello`, `Thank you`, `How are you?`, `Bonjour`, `Merci`, `Comment vas-tu ?`, `Mbote` et `Matondi`. Les relations lexicales et leurs sources sont conservées. La traduction ne retourne que des correspondances exactes. Les autres langues sont répertoriées mais non initialisées ; ce pont n'est pas un traducteur de phrases libres.
+
+## Écosystème des sources Cerveau
+
+`data/reference_model_sources.json` donne les 11 dépôts valides présents dans `cerveau D ai.zip`, leur rôle, leur commit et leur comptage historique. QwenDownloads reste documenté comme entrée vide. `scripts/fetch_model_sources.py` récupère, à la demande, les sources épinglées sans exécuter leurs scripts ni déclencher Git LFS. Les codes ne sont pas amalgamés en checkpoints prétendument compatibles.
+
+
+## Cerveau Transformer et ESN
+
+`brainhub/cereau_core/` apporte une implémentation locale du Transformer causal Cerveau V2, avec RoPE, RMSNorm, SwiGLU et un tokenizer octet UTF-8. Le code peut être importé sans PyTorch ; PyTorch n'est requis que pour créer le réseau, entraîner un checkpoint et l'exécuter. Les poids sont initialisés aléatoirement puis sauvegardés localement après entraînement. Le runtime ne télécharge aucun fichier de modèle et exige `BRAINHUB_ENABLE_CEREAU_GENERATION=1` pour activer la génération.
+
+`brainhub/reservoir.py` ajoute un Echo State Network clairsemé au routeur. Les poids récurrents restent fixes et un readout léger apprend sur des intentions de démarrage. Il produit des scores de routage et ne génère pas de texte. Le nombre de neurones réel est borné ; l'estimation mémoire pour des tailles théoriques plus grandes n'alloue rien.

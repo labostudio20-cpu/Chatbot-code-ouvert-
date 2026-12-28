@@ -25,6 +25,33 @@ def main() -> None:
     generate.add_argument("--engine", choices=("auto", "scene", "bloom", "fractal", "tree", "material"), default="auto")
     generate.add_argument("--seed", type=int, default=None)
 
+    translate = sub.add_parser("translate", help="Traduire une entrée exacte du micro-lexique local")
+    translate.add_argument("text", nargs="+")
+    translate.add_argument("--to", required=True, dest="target_language")
+
+    vision_train = sub.add_parser("vision-train", help="Entraîner un petit CNN depuis zéro sur des crops étiquetés")
+    vision_train.add_argument("dataset", type=Path)
+    vision_train.add_argument("--output", type=Path)
+    vision_train.add_argument("--epochs", type=int, default=8)
+    vision_train.add_argument("--batch-size", type=int, default=16)
+
+    sub.add_parser("vision-status", help="État du classifieur visuel local")
+    vision_extract = sub.add_parser("vision-extract", help="Segmenter et extraire les grandes régions d'une image")
+    vision_extract.add_argument("image", type=Path)
+    vision_extract.add_argument("--output-dir", type=Path, default=Path("vision-crops"))
+    sub.add_parser("model-sources-status", help="État de l'écosystème des 11 sources")
+    cereau_train = sub.add_parser("cereau-train", help="Entraîner le Transformer Cerveau depuis zéro")
+    cereau_train.add_argument("corpus", type=Path)
+    cereau_train.add_argument("--output", type=Path)
+    cereau_train.add_argument("--epochs", type=int, default=1)
+    cereau_train.add_argument("--batch-size", type=int, default=2)
+    cereau_train.add_argument("--max-steps", type=int, default=200)
+    cereau_train.add_argument("--learning-rate", type=float, default=0.0002)
+    sub.add_parser("cereau-status", help="État du Transformer Cerveau local")
+    reservoir_status = sub.add_parser("reservoir-status", help="État du réservoir ESN et estimation mémoire")
+    reservoir_status.add_argument("--estimate-neurons", type=int, default=1_000_000_000)
+    reservoir_status.add_argument("--fanout", type=int, default=8)
+
     transform = sub.add_parser("transform", help="Appliquer un style à une image sans modèle")
     transform.add_argument("image", type=Path)
     transform.add_argument("prompt", nargs="+")
@@ -52,7 +79,7 @@ def main() -> None:
     args = parser.parse_args()
 
     ensure_directories()
-    brain = BrainHub()
+    brain = BrainHub() if args.command in {"status", "ask", "ingest"} else None
     if args.command == "status":
         print(json.dumps(brain.status(), ensure_ascii=False, indent=2))
     elif args.command == "ask":
@@ -63,6 +90,47 @@ def main() -> None:
     elif args.command == "ingest":
         result = brain.store.ingest_directory(args.directory)
         print(json.dumps(result, ensure_ascii=False, indent=2))
+    elif args.command == "translate":
+        from .language_bridge import translate_seeded
+        result = translate_seeded(" ".join(args.text), args.target_language)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    elif args.command == "vision-status":
+        from .vision_training import classifier_status
+        print(json.dumps(classifier_status(), ensure_ascii=False, indent=2))
+    elif args.command == "vision-train":
+        from .vision_training import train_region_classifier, DEFAULT_CHECKPOINT
+        result = train_region_classifier(args.dataset, args.output or DEFAULT_CHECKPOINT,
+                                         args.epochs, args.batch_size)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    elif args.command == "vision-extract":
+        from .vision import export_region_crops
+        if not args.image.is_file():
+            raise SystemExit(f"Image source introuvable : {args.image}")
+        result = export_region_crops(args.image.read_bytes(), args.output_dir, args.image.name)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    elif args.command == "model-sources-status":
+        from .reference_ecosystem import reference_ecosystem_status
+        print(json.dumps(reference_ecosystem_status(), ensure_ascii=False, indent=2))
+    elif args.command == "cereau-status":
+        from .cereau_core.runtime import CerveauRuntime
+        print(json.dumps(CerveauRuntime().status(), ensure_ascii=False, indent=2))
+    elif args.command == "cereau-train":
+        from .cereau_core.training import train_from_scratch
+        result = train_from_scratch(
+            args.corpus, args.output, args.epochs, args.batch_size,
+            args.max_steps, args.learning_rate,
+        )
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    elif args.command == "reservoir-status":
+        from .reservoir import build_seeded_reservoir_router, estimate_reservoir_resources
+        network = build_seeded_reservoir_router()
+        print(json.dumps({
+            "active_router": network.status(),
+            "requested_estimate": estimate_reservoir_resources(
+                args.estimate_neurons, args.fanout, input_dim=96, classes=13
+            ),
+            "actual_allocation_for_estimate": False,
+        }, ensure_ascii=False, indent=2))
     elif args.command == "generate":
         from generation_d_images_agent import generate_image, save_generation
         prompt = " ".join(args.prompt)
