@@ -21,7 +21,10 @@ class BrainHub:
         ensure_seed_knowledge(self.store)
         self.router = IntentRouter()
         self.neural_router = build_seeded_router()
-        self.agents = {spec.agent_id: SpecialistAgent(spec, self.store) for spec in AGENTS}
+        self.agents = {
+            spec.agent_id: SpecialistAgent(spec, self.store, self.memory)
+            for spec in AGENTS
+        }
 
     @staticmethod
     def _is_greeting(message: str) -> bool:
@@ -65,16 +68,25 @@ class BrainHub:
             predicted = next(item for item in AGENTS if item.agent_id == predicted_id)
             selected = [predicted] + selected[:2]
 
-        results = [self.agents[spec.agent_id].run(resolved) for spec in selected]
+        results = [
+            self.agents[spec.agent_id].run(resolved, conversation_id)
+            for spec in selected
+        ]
         unique: dict[str, KnowledgeHit] = {}
         for result in results:
             for hit in result.evidence:
                 if hit.source not in unique or hit.score > unique[hit.source].score:
                     unique[hit.source] = hit
         evidence = sorted(unique.values(), key=lambda hit: hit.score, reverse=True)[:5]
+        insights = [
+            result.summary for result in results
+            if result.summary and "a trouvé " not in result.summary
+            and "n'a pas trouvé" not in result.summary
+        ]
 
         if evidence:
             lines = ["Voici les éléments pertinents trouvés dans mon corpus local :"]
+            lines.extend("\n" + insight for insight in insights[:3])
             for hit in evidence[:4]:
                 lines.append(f"\n**{hit.title}** — {hit.excerpt}\nSource : {hit.source}")
             lines.append(
@@ -83,6 +95,11 @@ class BrainHub:
             )
             answer = "\n".join(lines)
             confidence = min(0.92, 0.35 + evidence[0].score / 15.0)
+        elif insights:
+            answer = "\n".join(insights) + (
+                "\n\nJe n'ai pas trouvé de preuve documentaire suffisante pour compléter cette réponse."
+            )
+            confidence = 0.25
         else:
             answer = (
                 "Je n'ai pas trouvé de passage suffisamment pertinent dans mon corpus local "
