@@ -6,7 +6,7 @@ Assistant local **sans fournisseur, sans clé API et sans connexion Internet né
 
 ## Démarrage
 
-Python 3.10 ou plus récent et Pillow. Aucun modèle neuronal ou fichier de poids n'est téléchargé au démarrage :
+Python 3.10 ou plus récent, Pillow et NumPy (installés automatiquement par le projet). Aucun modèle neuronal ou fichier de poids n'est téléchargé au démarrage :
 
 ```bash
 python -m brainhub.cli status
@@ -61,7 +61,7 @@ Le dossier racine `generation_d_images_agent/` est un sous-système de générat
 - Conversions d'unités courantes et statistiques de texte.
 - Analyse d'images avec Pillow ; OCR avec Tesseract si installé.
 - Transformation d'images ordinaires (crayon, aquarelle, pixel art, cartoon, sépia, néon, etc.) par filtres Pillow, sans poids.
-- Génération PNG par scènes géométriques, art abstrait procédural et fractales : aucun poids préentraîné ; le backend abstrait s'appuie sur NumPy/Pillow.
+- Génération PNG par scènes géométriques, art abstrait, fractales, arbres et textures matériaux : aucun poids préentraîné ; les moteurs supplémentaires utilisent NumPy/Pillow.
 - Extraction d'images d'archives ZIP sans extraire les chemins arbitraires.
 - API HTTP locale et interface navigateur.
 - Lecture/écriture de fichiers confinée à workspace/, avec approbation explicite pour écrire.
@@ -85,11 +85,13 @@ En ligne de commande :
 python -m brainhub.cli generate "Dessine un robot" --engine scene --output=robot.png --width=512 --height=512
 python -m brainhub.cli generate "art abstrait néon" --engine bloom --seed 42 --output=abstrait.png
 python -m brainhub.cli generate "fractale de Mandelbrot" --engine fractal --output=fractale.png
+python -m brainhub.cli generate "un cerisier en fleurs au printemps" --engine tree --seed 42 --output=cerisier.png
+python -m brainhub.cli generate "texture de bois de noyer" --engine material --seed 42 --output=noyer.png
 ```
 
 API : `POST /generate` avec un corps JSON comme `{"prompt":"Dessine une maison","width":512,"height":512}`. La réponse contient un PNG encodé en base64 et ses métadonnées.
 
-Le moteur `scene` dessine des sujets géométriques prédéfinis ; `bloom` produit de l'art abstrait déterministe adapté du backend sans poids de Nova (MIT) ; `fractal` calcule Mandelbrot/Julia. Aucun de ces moteurs n'est un réseau neuronal entraîné : ils ne produisent pas des photographies réalistes ni une compréhension sémantique libre. Les fichiers sont archivés dans `~/.chatbot-code-ouvert/image_gallery/` avec une fiche JSON et un manifeste.
+Le moteur `scene` dessine des sujets géométriques prédéfinis ; `bloom` produit de l'art abstrait déterministe adapté du backend sans poids de Nova (MIT) ; `fractal` calcule Mandelbrot/Julia ; `tree` génère des arbres par croissance stochastique ; `material` crée des textures bois, métal, papier, plastique et marbre. Aucun de ces moteurs n'est un réseau neuronal entraîné : ils ne produisent pas des photographies réalistes ni une compréhension sémantique libre. Les fichiers sont archivés dans `~/.chatbot-code-ouvert/image_gallery/` avec une fiche JSON et un manifeste.
 
 ## Image vers image sans poids
 
@@ -141,4 +143,4 @@ python -m brainhub.cli stylegan2-project --network ./training-runs/mon-run/netwo
 
 **Prérequis importants :** PyTorch, CUDA, NVCC et un GPU NVIDIA. Le dépôt officiel recommande au moins 12 Go de VRAM pour ses essais. StyleGAN2 n'est pas un modèle texte-image généraliste : ses échantillons dépendent du dataset d'entraînement. Le code NVIDIA est soumis à une licence non commerciale de recherche/évaluation ; lire `third_party/stylegan2-ada-pytorch/LICENSE.txt` avant toute redistribution ou utilisation.
 
-Voir docs/ARCHITECTURE.md, docs/ROADMAP.md, docs/IMAGE_GENERATION.md, docs/SCALING_UP_STYLEGAN2.md et SECURITY.md.
+Voir docs/ARCHITECTURE.md, docs/ROADMAP.md, docs/IMAGE_GENERATION.md, docs/IMAGE_GENERATION_SOURCES.md, docs/SCALING_UP_STYLEGAN2.md et SECURITY.md.

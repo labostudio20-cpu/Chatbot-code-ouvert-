@@ -47,7 +47,7 @@ Pillow décode les images et calcule des propriétés simples. Pytesseract peut 
 
 ## Génération et transformation sans poids
 
-Le package séparé `generation_d_images_agent/` expose trois moteurs sans poids préentraînés : `scene` (règles et formes), `bloom` (bruit fractal, dégradés et particules, adaptation du StubBackend Nova sous MIT) et `fractal` (Mandelbrot/Julia mathématique). Il ajoute un parseur de prompts pondérés et une galerie locale JSON/PNG. Ces méthodes sont procédurales et ne sont pas des réseaux neuronaux entraînés ; elles ne donnent pas de compréhension sémantique générale ni de photoréalisme.
+Le package séparé `generation_d_images_agent/` expose cinq moteurs sans poids préentraînés : `scene` (règles et formes), `bloom` (bruit fractal, dégradés et particules, adaptation du StubBackend Nova sous MIT), `fractal` (Mandelbrot/Julia mathématique), `tree` (croissance stochastique d'arbres adaptée du projet MIT Tree-generator) et `material` (textures bois, métal, papier, plastique et marbre par NumPy/Pillow). Il ajoute un parseur de prompts pondérés et une galerie locale JSON/PNG. Ces méthodes sont procédurales et ne sont pas des réseaux neuronaux entraînés ; elles ne donnent pas de compréhension sémantique générale ni de photoréalisme.
 
 Le module de transformation Pillow accepte une image ordinaire et applique des filtres locaux (crayon, aquarelle, pixel art, cartoon, sépia, néon, monochrome, etc.). C'est un traitement de pixels, pas une génération sémantique ou une reconstruction d'objets.
 
