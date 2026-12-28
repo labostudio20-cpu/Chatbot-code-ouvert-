@@ -21,7 +21,7 @@ def _select_engine(prompt: str) -> str:
     lowered = prompt.casefold()
     if any(word in lowered for word in ("mandelbrot", "fractale", "fractal", "julia")):
         return "fractal"
-    if any(word in lowered for word in ("arbre", "arbres", "tree", "oak", "birch",
+    if any(word in lowered for word in ("arbre", "arbres", "tree", "oak", "chêne", "chene", "birch",
                                        "cherry tree", "cerisier", "bouleau", "forêt", "forest")):
         return "tree"
     if any(word in lowered for word in ("texture", "matériau", "materiau", "metal",
@@ -46,6 +46,7 @@ def generate_image(prompt: str, width: int = 512, height: int = 512,
             raise ValueError("Le moteur scene accepte des dimensions comprises entre 128 et 768 pixels par côté.")
         from brainhub.image_generation.procedural import render_image
         raw, metadata = render_image(prompt, width, height, chosen_seed)
+        metadata = {**metadata, "engine": "procedural-scene"}
     elif selected == "tree":
         raw, metadata = render_tree(prompt, width, height, chosen_seed)
     elif selected == "material":
