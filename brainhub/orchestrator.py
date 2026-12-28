@@ -151,7 +151,7 @@ class BrainHub:
                 "available": True,
                 "folder": "generation_d_images_agent",
                 "engines": ["scene", "bloom", "fractal"],
-                "text_to_image": "scene + procedural-bloom + mathematical-fractals",
+                "text_to_image": "scene + bloom + fractal + tree + material",
                 "image_to_image": "pillow-classic-filters",
                 "requires_external_weights": False,
                 "external_model_downloads_enabled": False,

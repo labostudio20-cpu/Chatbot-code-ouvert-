@@ -22,7 +22,7 @@ def main() -> None:
     generate.add_argument("--output", type=Path, default=Path("generated.png"))
     generate.add_argument("--width", type=int, default=512)
     generate.add_argument("--height", type=int, default=512)
-    generate.add_argument("--engine", choices=("auto", "scene", "bloom", "fractal"), default="auto")
+    generate.add_argument("--engine", choices=("auto", "scene", "bloom", "fractal", "tree", "material"), default="auto")
     generate.add_argument("--seed", type=int, default=None)
 
     transform = sub.add_parser("transform", help="Appliquer un style à une image sans modèle")

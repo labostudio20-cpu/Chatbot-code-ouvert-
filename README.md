@@ -61,7 +61,7 @@ Le dossier racine `generation_d_images_agent/` est un sous-système de générat
 - Conversions d'unités courantes et statistiques de texte.
 - Analyse d'images avec Pillow ; OCR avec Tesseract si installé.
 - Transformation d'images ordinaires (crayon, aquarelle, pixel art, cartoon, sépia, néon, etc.) par filtres Pillow, sans poids.
-- Génération PNG par scènes géométriques, art abstrait procédural et fractales : aucun poids préentraîné ; le backend abstrait s'appuie sur NumPy/Pillow.
+- Génération PNG par scènes géométriques, art abstrait, fractales, arbres et textures matériaux : aucun poids préentraîné ; les moteurs supplémentaires utilisent NumPy/Pillow.
 - Extraction d'images d'archives ZIP sans extraire les chemins arbitraires.
 - API HTTP locale et interface navigateur.
 - Lecture/écriture de fichiers confinée à workspace/, avec approbation explicite pour écrire.
@@ -85,11 +85,13 @@ En ligne de commande :
 python -m brainhub.cli generate "Dessine un robot" --engine scene --output=robot.png --width=512 --height=512
 python -m brainhub.cli generate "art abstrait néon" --engine bloom --seed 42 --output=abstrait.png
 python -m brainhub.cli generate "fractale de Mandelbrot" --engine fractal --output=fractale.png
+python -m brainhub.cli generate "un cerisier en fleurs au printemps" --engine tree --seed 42 --output=cerisier.png
+python -m brainhub.cli generate "texture de bois de noyer" --engine material --seed 42 --output=noyer.png
 ```
 
 API : `POST /generate` avec un corps JSON comme `{"prompt":"Dessine une maison","width":512,"height":512}`. La réponse contient un PNG encodé en base64 et ses métadonnées.
 
-Le moteur `scene` dessine des sujets géométriques prédéfinis ; `bloom` produit de l'art abstrait déterministe adapté du backend sans poids de Nova (MIT) ; `fractal` calcule Mandelbrot/Julia. Aucun de ces moteurs n'est un réseau neuronal entraîné : ils ne produisent pas des photographies réalistes ni une compréhension sémantique libre. Les fichiers sont archivés dans `~/.chatbot-code-ouvert/image_gallery/` avec une fiche JSON et un manifeste.
+Le moteur `scene` dessine des sujets géométriques prédéfinis ; `bloom` produit de l'art abstrait déterministe adapté du backend sans poids de Nova (MIT) ; `fractal` calcule Mandelbrot/Julia ; `tree` génère des arbres par croissance stochastique ; `material` crée des textures bois, métal, papier, plastique et marbre. Aucun de ces moteurs n'est un réseau neuronal entraîné : ils ne produisent pas des photographies réalistes ni une compréhension sémantique libre. Les fichiers sont archivés dans `~/.chatbot-code-ouvert/image_gallery/` avec une fiche JSON et un manifeste.
 
 ## Image vers image sans poids
 
