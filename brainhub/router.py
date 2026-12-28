@@ -39,10 +39,11 @@ AGENTS = (
     AgentSpec("verification", "Vérification et preuves", "Contrôle des affirmations et des incertitudes.",
               ("verifie", "preuve", "fiable", "exact", "source", "incertain", "controle")),
     AgentSpec("workspace", "Tâches et espace de travail", "Actions limitées sur les fichiers autorisés.",
-              ("fichier", "dossier", "lire", "ecrire", "creer", "organiser", "extraire", "modifier")),
+              ("fichier", "dossier", "lire", "ecrire", "creer", "organiser", "extraire", "modifier",
+               "liste", "lister", "affiche")),
     AgentSpec("systems", "Systèmes et performance", "Architecture, exécution et optimisation.",
               ("systeme", "performance", "optimiser", "memoire vive", "cpu", "gpu", "android",
-               "linux", "windows", "installation", "serveur")),
+               "linux", "windows", "installation", "serveur", "version", "ordinateur")),
     AgentSpec("learning", "Apprentissage et corpus", "Enrichissement contrôlé des connaissances.",
               ("apprendre", "entrainer", "entrainement", "corpus", "apprentissage", "neurone",
                "reseau", "donnees", "indexer")),
@@ -60,7 +61,7 @@ class IntentRouter:
                 key = normalize(keyword)
                 if " " in key and key in normalized:
                     score += 3
-                elif key in words:
+                elif any(word == key or (len(key) >= 4 and word.startswith(key)) for word in words):
                     score += 2
             scored.append((score, -order, spec))
         ranked = [item for item in sorted(scored, reverse=True) if item[0] > 0]
