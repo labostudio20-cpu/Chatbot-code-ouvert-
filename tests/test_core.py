@@ -65,6 +65,15 @@ class CoreTests(unittest.TestCase):
         chosen = IntentRouter().route("analyse cette image")
         self.assertEqual(chosen[0].agent_id, "vision")
 
+    def test_router_plural_workspace_request(self):
+        chosen = IntentRouter().route("liste les fichiers dans le dossier")
+        self.assertEqual(chosen[0].agent_id, "workspace")
+
+    def test_all_twelve_agents_are_registered(self):
+        from brainhub.router import AGENTS
+        self.assertEqual(len(AGENTS), 12)
+        self.assertEqual(len({agent.agent_id for agent in AGENTS}), 12)
+
     def test_workspace_requires_approval(self):
         workspace = Workspace(Path(self.temp.name) / "workspace")
         with self.assertRaises(PermissionError):
