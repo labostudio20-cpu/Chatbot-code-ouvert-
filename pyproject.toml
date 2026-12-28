@@ -20,6 +20,9 @@ brainhub = "brainhub.cli:main"
 [tool.setuptools.packages.find]
 include = ["brainhub*"]
 
+[tool.setuptools.package-data]
+brainhub = ["static/*.html"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
