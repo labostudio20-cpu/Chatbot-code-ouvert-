@@ -28,3 +28,4 @@ class ChatResult:
     evidence: list[KnowledgeHit] = field(default_factory=list)
     confidence: float = 0.0
     mode: str = "offline-retrieval"
+    artifacts: list[dict] = field(default_factory=list)

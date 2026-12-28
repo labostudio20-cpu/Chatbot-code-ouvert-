@@ -62,6 +62,12 @@ class SpecialistAgent:
             if previous and any(word in normalized for word in ("rappelle", "precedent", "historique", "memoire")):
                 return "Mémoire de cette conversation : dernier sujet utilisateur — " + short_excerpt(previous, 180)
 
+        if agent_id == "imagegen":
+            return (
+                "Génération d'images : moteur procédural en Python pur, sans modèle neuronal, "
+                "sans poids et sans dépendance externe. Il crée des illustrations géométriques."
+            )
+
         if agent_id == "vision" and any(word in normalized for word in ("image", "photo", "ocr", "pdf")):
             return (
                 "Vision : le point d'entrée local POST /vision accepte une image encodée en base64. "
