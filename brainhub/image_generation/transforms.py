@@ -45,7 +45,7 @@ def transform_image(image_bytes: bytes, prompt: str, filename: str = "image") ->
         raise ValueError("L'instruction de transformation doit contenir 1 à 500 caractères.")
 
     try:
-        from PIL import Image, ImageChops, ImageEnhance, ImageFilter, ImageOps
+        from PIL import Image, ImageEnhance, ImageFilter, ImageOps
     except ImportError as exc:
         raise RuntimeError(
             "Pillow est nécessaire pour transformer une image. "
@@ -69,10 +69,9 @@ def transform_image(image_bytes: bytes, prompt: str, filename: str = "image") ->
     style = _supported_style(prompt)
     if style == "pencil":
         gray = ImageOps.grayscale(image)
-        inverted = ImageOps.invert(gray)
-        blurred = inverted.filter(ImageFilter.GaussianBlur(radius=max(5, min(image.size) / 40)))
-        result = ImageChops.dodge(gray, blurred)
-        result = ImageEnhance.Contrast(result).enhance(1.15).convert("RGB")
+        edges = gray.filter(ImageFilter.FIND_EDGES)
+        result = ImageOps.invert(edges)
+        result = ImageEnhance.Contrast(result).enhance(1.35).convert("RGB")
     elif style == "watercolor":
         result = image.filter(ImageFilter.SMOOTH_MORE)
         result = ImageEnhance.Color(result).enhance(1.25)
