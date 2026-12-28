@@ -6,7 +6,7 @@ Assistant local **sans fournisseur, sans clé API et sans connexion Internet né
 
 ## Démarrage
 
-Python 3.10 ou plus récent, sans dépendance externe :
+Python 3.10 ou plus récent et Pillow. Aucun modèle neuronal ou fichier de poids n'est téléchargé au démarrage :
 
 ```bash
 python -m brainhub.cli status
@@ -57,7 +57,8 @@ Le cerveau dominant sélectionne les spécialistes utiles et l'orchestrateur coo
 - Résolution prudente des suivis courts avec le contexte récent.
 - Calculatrice basée sur l'AST Python (aucun eval).
 - Conversions d'unités courantes et statistiques de texte.
-- Analyse d'images avec Pillow si installé ; OCR avec Tesseract si installé.
+- Analyse d'images avec Pillow ; OCR avec Tesseract si installé.
+- Transformation d'images ordinaires (crayon, aquarelle, pixel art, cartoon, sépia, néon, etc.) par filtres Pillow, sans poids.
 - Génération d'illustrations PNG par règles géométriques avec Python standard, sans modèle, poids ou dépendance externe.
 - Extraction d'images d'archives ZIP sans extraire les chemins arbitraires.
 - API HTTP locale et interface navigateur.
@@ -86,12 +87,25 @@ API : `POST /generate` avec un corps JSON comme `{"prompt":"Dessine une maison",
 
 Ce moteur dessine des scènes et des formes prédéfinies. Il ne produit pas de photographies réalistes et ne comprend pas librement toutes les descriptions.
 
+## Image vers image sans poids
+
+Dans l'interface, choisis « Transformer », joins une image et écris un style dans la zone de texte, par exemple « effet crayon » ou « aquarelle ». La transformation applique un traitement local classique aux pixels ; elle ne reconnaît pas sémantiquement les objets et n'ajoute pas de nouveaux objets réalistes.
+
+En ligne de commande :
+
+```bash
+python -m brainhub.cli transform photo.jpg "aquarelle" --output=photo-aquarelle.png
+```
+
+API : `POST /transform` avec `filename`, `image_base64` et `prompt`. La sortie est un PNG local encodé en base64.
+
 ## API locale
 
 - GET /health
 - POST /chat — JSON : {"message":"...", "conversation_id":"ma-session"}
 - POST /vision — JSON : {"filename":"image.png","image_base64":"..."}
 - POST /generate — JSON : {"prompt":"Dessine un robot","width":512,"height":512}
+- POST /transform — JSON : {"filename":"photo.jpg","image_base64":"...","prompt":"effet crayon"}
 - GET / — interface de chat.
 
 L'API écoute uniquement sur 127.0.0.1 par défaut. Ne l'exposez pas publiquement sans authentification, TLS, limites de débit et revue de sécurité.
@@ -106,4 +120,21 @@ L'API écoute uniquement sur 127.0.0.1 par défaut. Ne l'exposez pas publiquemen
 - Les actions sur fichiers sont limitées à un espace de travail local ; aucune commande système arbitraire n'est exécutée.
 - Une IA générale de niveau humain ou ChatGPT exige un modèle entraîné à grande échelle, des données, une évaluation et des ressources de calcul substantielles.
 
-Voir docs/ARCHITECTURE.md, docs/ROADMAP.md et SECURITY.md.
+## StyleGAN2-ADA facultatif : entraîner ses propres poids
+
+Le code source officiel StyleGAN2-ADA est rangé dans `third_party/stylegan2-ada-pytorch/`, avec sa licence. Les profils Scaling-Up XXL et XXXL ont été ajoutés pour permettre un entraînement depuis une initialisation aléatoire. Aucun checkpoint préentraîné n'est inclus et les URL réseau de poids sont bloquées dans cette copie.
+
+```bash
+python -m brainhub.cli stylegan2-train --data ./mon-dataset --outdir ./training-runs --config scaling-up-xxl --gpus 1
+```
+
+Après un entraînement réussi, utiliser un checkpoint local :
+
+```bash
+python -m brainhub.cli stylegan2-generate --network ./training-runs/mon-run/network-snapshot-000000.pkl --outdir ./sorties --seeds 0-3
+python -m brainhub.cli stylegan2-project --network ./training-runs/mon-run/network-snapshot-000000.pkl --target ./photo.jpg --outdir ./projection
+```
+
+**Prérequis importants :** PyTorch, CUDA, NVCC et un GPU NVIDIA. Le dépôt officiel recommande au moins 12 Go de VRAM pour ses essais. StyleGAN2 n'est pas un modèle texte-image généraliste : ses échantillons dépendent du dataset d'entraînement. Le code NVIDIA est soumis à une licence non commerciale de recherche/évaluation ; lire `third_party/stylegan2-ada-pytorch/LICENSE.txt` avant toute redistribution ou utilisation.
+
+Voir docs/ARCHITECTURE.md, docs/ROADMAP.md, docs/IMAGE_GENERATION.md, docs/SCALING_UP_STYLEGAN2.md et SECURITY.md.

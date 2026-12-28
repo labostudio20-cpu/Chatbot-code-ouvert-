@@ -44,7 +44,7 @@ class BrainHubHandler(BaseHTTPRequestHandler):
         self._send(404, {"error": "Route inconnue"})
 
     def do_POST(self):
-        if self.path not in {"/chat", "/vision", "/workspace", "/generate"}:
+        if self.path not in {"/chat", "/vision", "/workspace", "/generate", "/transform"}:
             self._send(404, {"error": "Route inconnue"})
             return
         try:
@@ -52,7 +52,7 @@ class BrainHubHandler(BaseHTTPRequestHandler):
         except ValueError:
             self._send(400, {"error": "Content-Length invalide"})
             return
-        limit = MAX_IMAGE_BYTES * 2 if self.path == "/vision" else 256_000
+        limit = MAX_IMAGE_BYTES * 2 if self.path in {"/vision", "/transform"} else 256_000
         if length <= 0 or length > limit:
             self._send(413, {"error": "Taille de requête invalide ou trop grande"})
             return
@@ -85,6 +85,34 @@ class BrainHubHandler(BaseHTTPRequestHandler):
                 "type": "image/png",
                 "filename": "brainhub-procedural.png",
                 "data_base64": base64.b64encode(image_bytes).decode("ascii"),
+                "metadata": metadata,
+            })
+            return
+
+        if self.path == "/transform":
+            encoded = payload.get("image_base64")
+            prompt = payload.get("prompt")
+            filename = payload.get("filename", "image")
+            if not isinstance(encoded, str) or len(encoded) > limit:
+                self._send(400, {"error": "image_base64 invalide"})
+                return
+            if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 500:
+                self._send(400, {"error": "Le champ prompt doit contenir 1 à 500 caractères"})
+                return
+            try:
+                image_bytes = base64.b64decode(encoded, validate=True)
+                from .image_generation import transform_image
+                transformed, metadata = transform_image(image_bytes, prompt, str(filename)[:200])
+            except (ValueError, base64.binascii.Error) as exc:
+                self._send(400, {"error": str(exc)})
+                return
+            except RuntimeError as exc:
+                self._send(503, {"error": str(exc)})
+                return
+            self._send(200, {
+                "type": "image/png",
+                "filename": "brainhub-transformed.png",
+                "data_base64": base64.b64encode(transformed).decode("ascii"),
                 "metadata": metadata,
             })
             return

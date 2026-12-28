@@ -12,3 +12,11 @@ workspace/*
 *.sqlite
 *.db
 .DS_Store
+
+# Local image outputs and StyleGAN2 training artifacts (never commit checkpoints).
+/generated.png
+/transformed.png
+/stylegan2-output/
+/stylegan2-projection/
+/training-runs/
+*.pkl

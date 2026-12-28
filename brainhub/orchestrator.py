@@ -149,8 +149,12 @@ class BrainHub:
             "generative_llm_loaded": False,
             "image_generation": {
                 "available": True,
-                "engine": "procedural-python",
-                "requires_model_weights": False,
-                "external_dependencies": [],
+                "text_to_image": "procedural-python",
+                "image_to_image": "pillow-classic-filters",
+                "requires_external_weights": False,
+                "external_model_downloads_enabled": False,
+                "stylegan2_source_vendored": True,
+                "stylegan2_training": "optional-local-from-scratch",
+                "stylegan2_checkpoint_included": False,
             },
         }
