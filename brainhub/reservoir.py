@@ -192,7 +192,8 @@ class ReservoirIntentClassifier:
             "fixed_reservoir": True,
         }
 
-@lru_cache(maxsize=1)\ndef build_seeded_reservoir_router() -> ReservoirIntentClassifier:
+@lru_cache(maxsize=1)
+def build_seeded_reservoir_router() -> ReservoirIntentClassifier:
     labels = (
         "dialogue", "knowledge", "reasoning", "software", "science", "memory",
         "vision", "research", "verification", "workspace", "systems", "learning", "imagegen",

@@ -63,7 +63,7 @@ LEXICAL_CONCEPTS = (
             "fr": "languages/fr/seed.json",
         },
     },
-}
+)
 
 def _normalize_text(value: str) -> str:
     text = unicodedata.normalize("NFKD", str(value).casefold().strip())
