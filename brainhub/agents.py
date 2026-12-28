@@ -64,8 +64,12 @@ class SpecialistAgent:
 
         if agent_id == "imagegen":
             return (
-                "Génération d'images : moteur procédural en Python pur, sans modèle neuronal, "
-                "sans poids et sans dépendance externe. Il crée des illustrations géométriques."
+                "Génération d'images : deux voies locales sont disponibles. "
+                "Le dessin procédural crée une illustration à partir de texte et de règles, "
+                "sans modèle ni poids. La transformation d'une image existante applique des "
+                "styles par traitement d'image Pillow, sans poids. Un backend StyleGAN2-ADA "
+                "facultatif peut être entraîné depuis zéro sur un jeu de données local ; "
+                "il n'utilise aucun checkpoint externe."
             )
 
         if agent_id == "vision" and any(word in normalized for word in ("image", "photo", "ocr", "pdf")):

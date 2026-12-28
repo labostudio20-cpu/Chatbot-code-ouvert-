@@ -5,13 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "chatbot-code-ouvert"
 version = "0.1.0"
-description = "Assistant local hors ligne fondé sur un corpus, 12 agents spécialisés et des outils contrôlés."
+description = "Assistant local hors ligne fondé sur un corpus, 13 agents spécialisés et des outils contrôlés."
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = ["Pillow>=10.0"]
 
 [project.optional-dependencies]
-vision = ["Pillow>=10.0", "pytesseract>=0.3.10", "PyMuPDF>=1.23"]
+vision = ["pytesseract>=0.3.10", "PyMuPDF>=1.23"]
 dev = ["pytest>=8.0", "ruff>=0.5"]
 
 [project.scripts]
