@@ -22,6 +22,8 @@ def main() -> None:
     generate.add_argument("--output", type=Path, default=Path("generated.png"))
     generate.add_argument("--width", type=int, default=512)
     generate.add_argument("--height", type=int, default=512)
+    generate.add_argument("--engine", choices=("auto", "scene", "bloom", "fractal"), default="auto")
+    generate.add_argument("--seed", type=int, default=None)
 
     transform = sub.add_parser("transform", help="Appliquer un style à une image sans modèle")
     transform.add_argument("image", type=Path)
@@ -62,11 +64,16 @@ def main() -> None:
         result = brain.store.ingest_directory(args.directory)
         print(json.dumps(result, ensure_ascii=False, indent=2))
     elif args.command == "generate":
-        from .image_generation import render_image
-        image_bytes, metadata = render_image(" ".join(args.prompt), args.width, args.height)
+        from generation_d_images_agent import generate_image, save_generation
+        prompt = " ".join(args.prompt)
+        image_bytes, metadata = generate_image(
+            prompt, args.width, args.height, engine=args.engine, seed=args.seed
+        )
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_bytes(image_bytes)
-        print(json.dumps({"saved_to": str(args.output), **metadata}, ensure_ascii=False, indent=2))
+        gallery = save_generation(image_bytes, prompt, metadata)
+        print(json.dumps({"saved_to": str(args.output), "gallery": gallery, **metadata},
+                         ensure_ascii=False, indent=2))
     elif args.command == "transform":
         from .image_generation import transform_image
         if not args.image.is_file():

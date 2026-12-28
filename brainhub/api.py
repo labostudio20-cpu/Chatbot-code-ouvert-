@@ -76,8 +76,13 @@ class BrainHubHandler(BaseHTTPRequestHandler):
                 self._send(400, {"error": "Les dimensions doivent être des nombres entiers"})
                 return
             try:
-                from .image_generation import render_image
-                image_bytes, metadata = render_image(prompt, width, height, payload.get("seed"))
+                from generation_d_images_agent import generate_image, save_generation
+                image_bytes, metadata = generate_image(
+                    prompt, width, height,
+                    engine=payload.get("engine", "auto"),
+                    seed=payload.get("seed"),
+                )
+                metadata = {**metadata, "gallery": save_generation(image_bytes, prompt, metadata)}
             except (TypeError, ValueError) as exc:
                 self._send(400, {"error": str(exc)})
                 return
@@ -122,7 +127,10 @@ class BrainHubHandler(BaseHTTPRequestHandler):
             if not isinstance(message, str) or len(message) > 12000:
                 self._send(400, {"error": "Le champ message doit être du texte (12 000 caractères max)"})
                 return
-            result = self.brain.answer(message, payload.get("conversation_id"))
+            result = self.brain.answer(
+                message, payload.get("conversation_id"),
+                image_engine=payload.get("image_engine", "auto"),
+            )
             self._send(200, {
                 "answer": result.answer, "conversation_id": result.conversation_id,
                 "agents": result.agents, "confidence": result.confidence, "mode": result.mode,

@@ -40,7 +40,7 @@ class BrainHub:
         previous_user = next((content for role, content in reversed(history) if role == "user"), "")
         return previous_user + " " + message if previous_user else message
 
-    def answer(self, message: str, conversation_id: str | None = None) -> ChatResult:
+    def answer(self, message: str, conversation_id: str | None = None, image_engine: str = "auto") -> ChatResult:
         message = message.strip()
         conversation_id = (conversation_id or str(uuid.uuid4()))[:100]
         if not message:
@@ -66,20 +66,20 @@ class BrainHub:
 
         selected = self.router.route(resolved, limit=3)
         if selected and selected[0].agent_id == "imagegen":
-            from .image_generation import render_image
-            png_bytes, metadata = render_image(resolved)
-            digest = hashlib.sha256(png_bytes).hexdigest()[:16]
+            from generation_d_images_agent import generate_image, save_generation
+            png_bytes, metadata = generate_image(resolved, engine=image_engine)
+            gallery_entry = save_generation(png_bytes, resolved, metadata)
             artifact = {
                 "type": "image/png",
-                "filename": f"brainhub-{digest}.png",
+                "filename": gallery_entry["filename"],
                 "data_base64": base64.b64encode(png_bytes).decode("ascii"),
                 "metadata": metadata,
             }
             response = (
-                f"Illustration créée : {metadata['scene']} en {metadata['width']} × "
-                f"{metadata['height']} pixels. Générateur procédural en code Python pur : "
-                "aucun modèle neuronal, aucun poids, aucune connexion réseau. "
-                "Le résultat est une illustration géométrique, pas une image photoréaliste."
+                f"Image créée avec {metadata['engine']} en {metadata['width']} × "
+                f"{metadata['height']} pixels. Aucun poids préentraîné ni téléchargement réseau. "
+                f"Nature du moteur : {metadata.get('quality_notice', 'génération procédurale locale.')}"
+
             )
             self.memory.add(conversation_id, "user", message)
             self.memory.add(conversation_id, "assistant", response)
@@ -149,10 +149,13 @@ class BrainHub:
             "generative_llm_loaded": False,
             "image_generation": {
                 "available": True,
-                "text_to_image": "procedural-python",
+                "folder": "generation_d_images_agent",
+                "engines": ["scene", "bloom", "fractal"],
+                "text_to_image": "scene + procedural-bloom + mathematical-fractals",
                 "image_to_image": "pillow-classic-filters",
                 "requires_external_weights": False,
                 "external_model_downloads_enabled": False,
+                "gallery": "local-json-manifest",
                 "stylegan2_source_vendored": True,
                 "stylegan2_training": "optional-local-from-scratch",
                 "stylegan2_checkpoint_included": False,

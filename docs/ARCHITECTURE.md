@@ -27,7 +27,7 @@
 | learning | Curation du corpus |
 | imagegen | Dessin procédural, transformations d'image et accès optionnel à StyleGAN2 local |
 
-Les spécialistes sont des modules logiciels coordonnés par le routeur et l'orchestrateur. Ils ne sont pas des modèles neuronaux indépendants. Le classifieur d'intention reste un softmax linéaire compact ; augmenter son nombre de paramètres ne crée pas des milliards de neurones ni un modèle génératif.
+Les treize profils et gestionnaires sont matérialisés par treize fichiers dans le package racine `agents/` ; `agents/registry.py` assemble le registre chargé par le routeur. Ils sont coordonnés par l'orchestrateur et ne sont pas des modèles neuronaux indépendants. Le dossier racine `generation_d_images_agent/` contient les moteurs image et n'est pas enregistré comme un quatorzième spécialiste. Le profil `imagegen` déjà présent dans les treize appelle ce sous-système. Le classifieur d'intention reste un softmax linéaire compact ; augmenter son nombre de paramètres ne crée pas des milliards de neurones ni un modèle génératif.
 
 ## Corpus et récupération
 
@@ -47,7 +47,7 @@ Pillow décode les images et calcule des propriétés simples. Pytesseract peut 
 
 ## Génération et transformation sans poids
 
-Le moteur procédural écrit en Python standard crée des PNG à partir de règles, de formes et de scènes prédéfinies. Il ne charge aucun modèle ni poids. Il convient aux illustrations stylisées, pas au photoréalisme.
+Le package séparé `generation_d_images_agent/` expose trois moteurs sans poids préentraînés : `scene` (règles et formes), `bloom` (bruit fractal, dégradés et particules, adaptation du StubBackend Nova sous MIT) et `fractal` (Mandelbrot/Julia mathématique). Il ajoute un parseur de prompts pondérés et une galerie locale JSON/PNG. Ces méthodes sont procédurales et ne sont pas des réseaux neuronaux entraînés ; elles ne donnent pas de compréhension sémantique générale ni de photoréalisme.
 
 Le module de transformation Pillow accepte une image ordinaire et applique des filtres locaux (crayon, aquarelle, pixel art, cartoon, sépia, néon, monochrome, etc.). C'est un traitement de pixels, pas une génération sémantique ou une reconstruction d'objets.
 
