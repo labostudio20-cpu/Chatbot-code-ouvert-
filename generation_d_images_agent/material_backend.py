@@ -115,9 +115,9 @@ def _paper(height, width, rng, prompt):
     draw=ImageDraw.Draw(overlay)
     fiber=(100,86,67,35) if base[0]>190 else (85,61,39,48)
     for _ in range(max(80,(width*height)//1900)):
-        x0,y0=rng.randrange(width),rng.randrange(height)
-        dx=rng.randrange(2,max(3,width//65))
-        dy=rng.randrange(-2,3)
+        x0,y0=int(rng.integers(0,width)),int(rng.integers(0,height))
+        dx=int(rng.integers(2,max(3,width//65)))
+        dy=int(rng.integers(-2,3))
         draw.line((x0,y0,min(width-1,x0+dx),max(0,min(height-1,y0+dy))),
                   fill=fiber,width=1)
     if "crumpled" in p or "froissé" in p or "froisse" in p:
