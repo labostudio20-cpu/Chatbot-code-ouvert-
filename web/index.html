@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatbot Code Ouvert</title>
+<style>
+:root{color-scheme:dark;--line:#27344d;--text:#edf2ff;--muted:#a6b2c8}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#101a31,#080c17);color:var(--text);font:16px/1.5 system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:18px}
+main{width:min(900px,100%);height:min(900px,94vh);display:flex;flex-direction:column;background:rgba(18,26,45,.96);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 20px 70px #0008}
+header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}h1{font-size:19px;margin:0}small{color:var(--muted)}#state{font-size:12px;color:#9fd6b0}
+#messages{padding:20px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:14px}.msg{max-width:90%;padding:13px 15px;border-radius:15px;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:#263e70}.bot{align-self:flex-start;background:#1b2941;border:1px solid var(--line)}.meta{font-size:11px;color:var(--muted);margin-top:8px}
+form{padding:15px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:10px}textarea{resize:vertical;min-height:56px;max-height:160px;background:#0c1424;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font:inherit}button,.upload{background:#3159a2;border:0;color:white;border-radius:11px;padding:11px 15px;font:inherit;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.toolbar{display:flex;gap:8px;align-items:center}.upload{background:#26344e;font-size:13px}input[type=file]{display:none}
+footer{padding:0 18px 12px;color:var(--muted);font-size:11px}@media(max-width:600px){body{padding:0}main{height:100vh;border-radius:0}.msg{max-width:96%}}
+</style></head>
+<body><main>
+<header><div><h1>🧠 Chatbot Code Ouvert</h1><small>Assistant local · 12 agents spécialisés</small></div><span id="state">Connexion locale…</span></header>
+<section id="messages" aria-live="polite"><div class="msg bot">Bonjour ! Pose une question. Je réponds à partir de mon corpus local et je signale quand je ne dispose pas de preuve suffisante.</div></section>
+<form id="chat"><textarea id="prompt" placeholder="Écris ta question…" required></textarea><div class="toolbar"><label class="upload" for="image">Image</label><input id="image" type="file" accept="image/*"><button id="send">Envoyer</button></div></form>
+<footer>Les conversations restent dans la base locale de ce serveur. L'analyse d'image nécessite Pillow ; l'OCR nécessite Tesseract. Aucun fournisseur IA externe n'est appelé.</footer>
+</main>
+<script>
+const messages=document.querySelector('#messages'),form=document.querySelector('#chat'),promptBox=document.querySelector('#prompt'),send=document.querySelector('#send'),state=document.querySelector('#state'),imageInput=document.querySelector('#image');
+const conversationId=localStorage.getItem('brainhub-session')||crypto.randomUUID();localStorage.setItem('brainhub-session',conversationId);
+function add(role,text,meta=''){const el=document.createElement('div');el.className='msg '+(role==='user'?'user':'bot');el.textContent=text;if(meta){const m=document.createElement('div');m.className='meta';m.textContent=meta;el.appendChild(m)}messages.appendChild(el);messages.scrollTop=messages.scrollHeight}
+fetch('/health').then(r=>r.json()).then(s=>state.textContent='Hors ligne · '+s.documents+' documents').catch(()=>state.textContent='Serveur indisponible');
+form.addEventListener('submit',async e=>{e.preventDefault();const text=promptBox.value.trim();if(!text)return;add('user',text);promptBox.value='';send.disabled=true;try{const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,conversation_id:conversationId})});const data=await r.json();if(!r.ok)throw Error(data.error||'Erreur');add('bot',data.answer,'Agents : '+(data.agents||[]).join(', ')+' · confiance récupération '+Number(data.confidence||0).toFixed(2))}catch(err){add('bot','Erreur : '+err.message)}finally{send.disabled=false;promptBox.focus()}});
+imageInput.addEventListener('change',async()=>{const file=imageInput.files[0];if(!file)return;if(file.size>8*1024*1024){add('bot','Image trop volumineuse (8 Mio maximum).');return}add('user','Image envoyée : '+file.name);const reader=new FileReader();reader.onload=async()=>{try{const encoded=String(reader.result).split(',')[1];const r=await fetch('/vision',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename:file.name,image_base64:encoded})});const d=await r.json();add('bot',JSON.stringify(d,null,2),'Analyse visuelle locale')}catch(err){add('bot','Analyse impossible : '+err.message)}};reader.readAsDataURL(file);imageInput.value=''});
+</script></body></html>
