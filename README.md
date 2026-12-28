@@ -47,7 +47,9 @@ Pour l'OCR, installer également le programme système Tesseract et les langues 
 12. Apprentissage et curation du corpus
 13. Génération procédurale d'images (sans modèle ni poids)
 
-Le cerveau dominant sélectionne les spécialistes utiles et l'orchestrateur coordonne leurs résultats. Les treize spécialistes sont des modules logiciels, pas treize LLM indépendants. La génération d'images est une fonction procédurale distincte, sans apprentissage neuronal.
+Les treize profils et leurs gestionnaires dédiés sont désormais visibles dans le dossier racine `agents/` : un module Python par spécialiste, plus le registre central. Le cerveau dominant sélectionne les spécialistes utiles et l'orchestrateur coordonne leurs résultats. Ce sont des modules logiciels spécialisés, pas treize LLM indépendants.
+
+Le dossier racine `generation_d_images_agent/` est un sous-système de génération, pas un 14e agent et pas une entrée supplémentaire dans le registre. Le spécialiste `imagegen` (déjà l'un des treize) l'utilise.
 
 ## Capacités incluses
 
@@ -59,7 +61,7 @@ Le cerveau dominant sélectionne les spécialistes utiles et l'orchestrateur coo
 - Conversions d'unités courantes et statistiques de texte.
 - Analyse d'images avec Pillow ; OCR avec Tesseract si installé.
 - Transformation d'images ordinaires (crayon, aquarelle, pixel art, cartoon, sépia, néon, etc.) par filtres Pillow, sans poids.
-- Génération d'illustrations PNG par règles géométriques avec Python standard, sans modèle, poids ou dépendance externe.
+- Génération PNG par scènes géométriques, art abstrait procédural et fractales : aucun poids préentraîné ; le backend abstrait s'appuie sur NumPy/Pillow.
 - Extraction d'images d'archives ZIP sans extraire les chemins arbitraires.
 - API HTTP locale et interface navigateur.
 - Lecture/écriture de fichiers confinée à workspace/, avec approbation explicite pour écrire.
@@ -80,12 +82,14 @@ Dans le chat, écris par exemple « Dessine une voiture au coucher du soleil ».
 En ligne de commande :
 
 ```bash
-python -m brainhub.cli generate "Dessine un robot" --output=robot.png --width=512 --height=512
+python -m brainhub.cli generate "Dessine un robot" --engine scene --output=robot.png --width=512 --height=512
+python -m brainhub.cli generate "art abstrait néon" --engine bloom --seed 42 --output=abstrait.png
+python -m brainhub.cli generate "fractale de Mandelbrot" --engine fractal --output=fractale.png
 ```
 
 API : `POST /generate` avec un corps JSON comme `{"prompt":"Dessine une maison","width":512,"height":512}`. La réponse contient un PNG encodé en base64 et ses métadonnées.
 
-Ce moteur dessine des scènes et des formes prédéfinies. Il ne produit pas de photographies réalistes et ne comprend pas librement toutes les descriptions.
+Le moteur `scene` dessine des sujets géométriques prédéfinis ; `bloom` produit de l'art abstrait déterministe adapté du backend sans poids de Nova (MIT) ; `fractal` calcule Mandelbrot/Julia. Aucun de ces moteurs n'est un réseau neuronal entraîné : ils ne produisent pas des photographies réalistes ni une compréhension sémantique libre. Les fichiers sont archivés dans `~/.chatbot-code-ouvert/image_gallery/` avec une fiche JSON et un manifeste.
 
 ## Image vers image sans poids
 

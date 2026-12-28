@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Assistant local hors ligne fondé sur un corpus, 13 agents spécialisés et des outils contrôlés."
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["Pillow>=10.0"]
+dependencies = ["Pillow>=10.0", "numpy>=1.24"]
 
 [project.optional-dependencies]
 vision = ["pytesseract>=0.3.10", "PyMuPDF>=1.23"]
@@ -18,7 +18,7 @@ dev = ["pytest>=8.0", "ruff>=0.5"]
 brainhub = "brainhub.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["brainhub*"]
+include = ["brainhub*", "agents*", "generation_d_images_agent*"]
 
 [tool.setuptools.package-data]
 brainhub = ["static/*.html"]

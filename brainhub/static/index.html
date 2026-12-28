@@ -15,14 +15,14 @@ footer{padding:0 18px 12px;color:var(--muted);font-size:11px}@media(max-width:60
 <body><main>
 <header><div><h1>🧠 Chatbot Code Ouvert</h1><small>Assistant local · 13 agents spécialisés</small></div><span id="state">Connexion locale…</span></header>
 <section id="messages" aria-live="polite"><div class="msg bot">Bonjour ! Pose une question. Je réponds à partir de mon corpus local et je signale quand je ne dispose pas de preuve suffisante.</div></section>
-<form id="chat"><textarea id="prompt" placeholder="Écris ta question, une consigne de dessin ou le style à appliquer…" ></textarea><div class="toolbar"><select id="image-action" aria-label="Action pour l'image"><option value="analyze">Analyser</option><option value="transform">Transformer</option></select><label class="upload" for="image">Image</label><input id="image" type="file" accept="image/*"><button id="send">Envoyer</button></div></form>
+<form id="chat"><textarea id="prompt" placeholder="Écris ta question, une consigne de dessin ou le style à appliquer…" ></textarea><div class="toolbar"><select id="image-action" aria-label="Action pour l'image"><option value="analyze">Analyser</option><option value="transform">Transformer</option></select><select id="generator-engine" aria-label="Moteur d'image"><option value="auto">Auto</option><option value="scene">Scènes</option><option value="bloom">Art abstrait</option><option value="fractal">Fractales</option></select><label class="upload" for="image">Image</label><input id="image" type="file" accept="image/*"><button id="send">Envoyer</button></div></form>
 <footer>Génération procédurale et filtres d'image sans poids. StyleGAN2-ADA est facultatif et doit être entraîné localement. L'OCR nécessite Tesseract.</footer>
 </main>
 <script>
 const messages=document.querySelector('#messages'),form=document.querySelector('#chat'),
 promptBox=document.querySelector('#prompt'),send=document.querySelector('#send'),
 state=document.querySelector('#state'),imageInput=document.querySelector('#image'),
-imageAction=document.querySelector('#image-action');
+imageAction=document.querySelector('#image-action'),generatorEngine=document.querySelector('#generator-engine');
 const conversationId=localStorage.getItem('brainhub-session')||crypto.randomUUID();
 localStorage.setItem('brainhub-session',conversationId);
 let pendingImage=null;
@@ -63,11 +63,11 @@ form.addEventListener('submit',async e=>{
    add('bot',JSON.stringify(d,null,2),'Analyse locale · OCR si Tesseract est installé');
    if(text){
     const question=text+(d.ocr_text?'\nTexte OCR extrait de l’image :\n'+d.ocr_text:'');
-    const answer=await postJSON('/chat',{message:question,conversation_id:conversationId});
+    const answer=await postJSON('/chat',{message:question,conversation_id:conversationId,image_engine:generatorEngine.value});
     add('bot',answer.answer,'Agents : '+(answer.agents||[]).join(', '),answer.artifacts||[]);
    }
   }else{
-   const d=await postJSON('/chat',{message:text,conversation_id:conversationId});
+   const d=await postJSON('/chat',{message:text,conversation_id:conversationId,image_engine:generatorEngine.value});
    add('bot',d.answer,'Agents : '+(d.agents||[]).join(', ')+' · confiance '+Number(d.confidence||0).toFixed(2),d.artifacts||[]);
   }
   pendingImage=null;
