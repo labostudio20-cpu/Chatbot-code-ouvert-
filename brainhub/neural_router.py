@@ -86,6 +86,8 @@ def build_seeded_router() -> OnlineIntentNetwork:
         "workspace": ["liste les fichiers", "crée un document dans le dossier"],
         "systems": ["optimise les performances cpu", "installe sur android"],
         "learning": ["entraîne le classifieur", "ajoute des connaissances au corpus"],
+        "imagegen": ["dessine une voiture", "genere une image de montagne", "cree une illustration",
+                     "draw a cat", "generate an image of a robot"],
     }
     for label, samples in examples.items():
         for sample in samples:

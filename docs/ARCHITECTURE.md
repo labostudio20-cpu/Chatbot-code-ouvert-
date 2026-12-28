@@ -9,7 +9,7 @@
 5. L'orchestrateur déduplique les preuves, trie les passages et compose une réponse.
 6. La réponse et le message utilisateur sont conservés localement.
 
-## Les douze spécialistes
+## Les treize spécialistes
 
 | ID | Mission |
 |---|---|
@@ -25,8 +25,9 @@
 | workspace | Fichiers dans le workspace |
 | systems | Systèmes et performance |
 | learning | Curation du corpus |
+| imagegen | Génération procédurale d'images sans poids |
 
-Ils sont des modules logiques déterministes. Leur séparation permet de les tester et de les remplacer indépendamment ; elle ne leur donne pas les capacités de douze modèles neuronaux indépendants.
+Les spécialistes sont des modules logiciels coordonnés par le routeur et l'orchestrateur. Ils ne sont pas des modèles neuronaux indépendants. Le classifieur d'intention reste un softmax linéaire compact ; augmenter son nombre de paramètres ne crée pas des milliards de neurones ni un modèle génératif.
 
 ## Corpus et récupération
 
@@ -43,6 +44,14 @@ SQLite stocke les messages par identifiant de conversation. Le stockage est loca
 ## Vision
 
 Pillow décode l'image et calcule des propriétés simples. Pytesseract peut appeler Tesseract pour l'OCR si le programme et les langues sont installés. Cela n'effectue pas une compréhension générale de scène. La vision sémantique demande un modèle entraîné.
+
+## Génération d'images sans poids
+
+Le spécialiste `imagegen` est un moteur procédural autonome en Python standard. Il dessine des formes, des aplats, des dégradés et des compositions prédéfinies puis encode directement les pixels en PNG avec `struct` et `zlib`. Il ne charge ni ne télécharge de modèle ou de poids.
+
+Les demandes de création sont détectées avant le classifieur d'intention, afin de ne pas les confondre avec l'analyse d'image. Le chemin Vision reste distinct. La génération est accessible dans le chat, via `POST /generate` et via `python -m brainhub.cli generate`. Les artefacts du chat contiennent le PNG en base64.
+
+Cette méthode permet des illustrations stylisées déterministes, pas des photographies réalistes, une interprétation libre des descriptions ou une capacité d'apprentissage comparable à StyleGAN2. Le dépôt Scaling-Up StyleGAN2 est un rapport d'expériences et non un paquet complet de code source ; les checkpoints cités ne sont pas requis ni intégrés ici.
 
 ## Sécurité
 

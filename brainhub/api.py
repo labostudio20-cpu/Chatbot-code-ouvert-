@@ -44,7 +44,7 @@ class BrainHubHandler(BaseHTTPRequestHandler):
         self._send(404, {"error": "Route inconnue"})
 
     def do_POST(self):
-        if self.path not in {"/chat", "/vision", "/workspace"}:
+        if self.path not in {"/chat", "/vision", "/workspace", "/generate"}:
             self._send(404, {"error": "Route inconnue"})
             return
         try:
@@ -65,6 +65,30 @@ class BrainHubHandler(BaseHTTPRequestHandler):
             self._send(400, {"error": "Un objet JSON est requis"})
             return
 
+        if self.path == "/generate":
+            prompt = payload.get("prompt")
+            if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 2000:
+                self._send(400, {"error": "Le champ prompt doit contenir 1 à 2 000 caractères"})
+                return
+            width, height = payload.get("width", 512), payload.get("height", 512)
+            if (not isinstance(width, int) or isinstance(width, bool)
+                    or not isinstance(height, int) or isinstance(height, bool)):
+                self._send(400, {"error": "Les dimensions doivent être des nombres entiers"})
+                return
+            try:
+                from .image_generation import render_image
+                image_bytes, metadata = render_image(prompt, width, height, payload.get("seed"))
+            except (TypeError, ValueError) as exc:
+                self._send(400, {"error": str(exc)})
+                return
+            self._send(200, {
+                "type": "image/png",
+                "filename": "brainhub-procedural.png",
+                "data_base64": base64.b64encode(image_bytes).decode("ascii"),
+                "metadata": metadata,
+            })
+            return
+
         if self.path == "/chat":
             message = payload.get("message")
             if not isinstance(message, str) or len(message) > 12000:
@@ -74,6 +98,7 @@ class BrainHubHandler(BaseHTTPRequestHandler):
             self._send(200, {
                 "answer": result.answer, "conversation_id": result.conversation_id,
                 "agents": result.agents, "confidence": result.confidence, "mode": result.mode,
+                "artifacts": result.artifacts,
                 "evidence": [
                     {"title": hit.title, "source": hit.source, "score": hit.score}
                     for hit in result.evidence

@@ -69,10 +69,10 @@ class CoreTests(unittest.TestCase):
         chosen = IntentRouter().route("liste les fichiers dans le dossier")
         self.assertEqual(chosen[0].agent_id, "workspace")
 
-    def test_all_twelve_agents_are_registered(self):
+    def test_all_thirteen_agents_are_registered(self):
         from brainhub.router import AGENTS
-        self.assertEqual(len(AGENTS), 12)
-        self.assertEqual(len({agent.agent_id for agent in AGENTS}), 12)
+        self.assertEqual(len(AGENTS), 13)
+        self.assertEqual(len({agent.agent_id for agent in AGENTS}), 13)
 
     def test_workspace_requires_approval(self):
         workspace = Workspace(Path(self.temp.name) / "workspace")

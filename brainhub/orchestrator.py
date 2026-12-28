@@ -63,6 +63,29 @@ class BrainHub:
             return ChatResult(calculation, conversation_id, ["science"], confidence=1.0)
 
         selected = self.router.route(resolved, limit=3)
+        if selected and selected[0].agent_id == "imagegen":
+            from .image_generation import render_image
+            png_bytes, metadata = render_image(resolved)
+            digest = hashlib.sha256(png_bytes).hexdigest()[:16]
+            artifact = {
+                "type": "image/png",
+                "filename": f"brainhub-{digest}.png",
+                "data_base64": base64.b64encode(png_bytes).decode("ascii"),
+                "metadata": metadata,
+            }
+            response = (
+                f"Illustration créée : {metadata['scene']} en {metadata['width']} × "
+                f"{metadata['height']} pixels. Générateur procédural en code Python pur : "
+                "aucun modèle neuronal, aucun poids, aucune connexion réseau. "
+                "Le résultat est une illustration géométrique, pas une image photoréaliste."
+            )
+            self.memory.add(conversation_id, "user", message)
+            self.memory.add(conversation_id, "assistant", response)
+            return ChatResult(
+                response, conversation_id, ["Génération d'images"], [], 1.0,
+                artifacts=[artifact],
+            )
+
         predicted_id, neural_confidence = self.neural_router.predict(resolved)
         if neural_confidence >= 0.24 and all(item.agent_id != predicted_id for item in selected):
             predicted = next(item for item in AGENTS if item.agent_id == predicted_id)
@@ -122,4 +145,10 @@ class BrainHub:
             "intent_router_training_examples": self.neural_router.examples_seen,
             "external_provider_required": False,
             "generative_llm_loaded": False,
+            "image_generation": {
+                "available": True,
+                "engine": "procedural-python",
+                "requires_model_weights": False,
+                "external_dependencies": [],
+            },
         }

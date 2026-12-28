@@ -47,11 +47,17 @@ AGENTS = (
     AgentSpec("learning", "Apprentissage et corpus", "Enrichissement contrôlé des connaissances.",
               ("apprendre", "entrainer", "entrainement", "corpus", "apprentissage", "neurone",
                "reseau", "donnees", "indexer")),
+    AgentSpec("imagegen", "Génération d'images", "Illustrations procédurales sans modèle ni poids.",
+              ("dessine", "dessiner", "genere image", "generer image", "illustration",
+               "dessin", "draw", "generate image", "create image")),
 )
 
 
 class IntentRouter:
     def route(self, message: str, limit: int = 3) -> list[AgentSpec]:
+        from .image_generation import is_generation_request
+        if is_generation_request(message):
+            return [next(agent for agent in AGENTS if agent.agent_id == "imagegen")]
         normalized = normalize(message)
         words = set(tokens(message, remove_stop_words=False))
         scored: list[tuple[int, int, AgentSpec]] = []

@@ -1,12 +1,20 @@
 # Feuille de route
 
 ## Phase 1 — noyau déterministe (présente)
-- Orchestration de douze agents.
+- Orchestration de treize agents, dont le générateur procédural d'images sans poids.
 - Mémoire locale.
 - Corpus indexé et sources.
 - Calculatrice sécurisée.
 - API et interface locale.
 - Tests unitaires.
+
+## Génération procédurale sans poids (première version)
+
+- Moteur PNG en Python standard, sans modèle, poids ou service externe.
+- Routage distinct pour générer une image et analyser une image.
+- Affichage de l'artefact dans le chat, ainsi que CLI et API.
+- Limite de résolution 128–768 pixels par côté ; scènes géométriques prédéfinies.
+- Validation automatique requise dans GitHub Actions avant fusion.
 
 ## Phase 2 — corpus de meilleure qualité
 - Jeux de questions-réponses validés par domaine.
