@@ -33,7 +33,7 @@ function add(role,text,meta='',artifacts=[]){
  for(const artifact of artifacts||[]){
   if(artifact.type==='image/png'&&typeof artifact.data_base64==='string'){
    const img=document.createElement('img');img.className='generated-image';
-   img.alt='Image générée ou transformée localement';
+   img.alt=artifact.alt||'Image générée, transformée ou segment extraite localement';
    img.src='data:image/png;base64,'+artifact.data_base64;el.appendChild(img);
   }
  }
@@ -60,7 +60,13 @@ form.addEventListener('submit',async e=>{
        [{type:'image/png',data_base64:d.data_base64}]);
   }else if(image){
    const d=await postJSON('/vision',image);
-   add('bot',JSON.stringify(d,null,2),'Analyse locale · OCR si Tesseract est installé');
+   const regionDetails=(d.regions||[]).map(({preview_png_base64,...region})=>region);
+   const previews=(d.regions||[]).filter(region=>region.preview_png_base64).map(region=>({
+    type:'image/png',data_base64:region.preview_png_base64,alt:'Segment '+region.region_id
+   }));
+   add('bot',JSON.stringify({...d,regions:regionDetails},null,2),
+       'Analyse de pixels · '+(d.region_count||0)+' régions · OCR '+(d.ocr_status||'indisponible')+
+       ' · reconnaissance sémantique '+(d.semantic_understanding?'active':'non configurée'),previews);
    if(text){
     const question=text+(d.ocr_text?'\nTexte OCR extrait de l’image :\n'+d.ocr_text:'');
     const answer=await postJSON('/chat',{message:question,conversation_id:conversationId,image_engine:generatorEngine.value});

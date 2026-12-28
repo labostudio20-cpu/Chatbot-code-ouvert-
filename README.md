@@ -23,10 +23,11 @@ python -m pip install -e .
 python -m unittest discover -s tests -v
 ```
 
-Vision facultative :
+Vision et entraînement facultatifs :
 
 ```bash
 python -m pip install -e ".[vision]"
+python -m pip install -e ".[vision-training]"
 ```
 
 Pour l'OCR, installer également le programme système Tesseract et les langues de données souhaitées (par exemple français et anglais).
@@ -59,7 +60,8 @@ Le dossier racine `generation_d_images_agent/` est un sous-système de générat
 - Résolution prudente des suivis courts avec le contexte récent.
 - Calculatrice basée sur l'AST Python (aucun eval).
 - Conversions d'unités courantes et statistiques de texte.
-- Analyse d'images avec Pillow ; OCR avec Tesseract si installé.
+- Analyse locale d'images : couleurs, contours, régions connexes, rectangles normalisés et aperçus de segments ; OCR avec Tesseract si installé. Sans checkpoint local, aucune catégorie d'objet n'est inventée.
+- Petit CNN de régions entraînable depuis une initialisation aléatoire sur des crops étiquetés locaux ; aucun poids préentraîné requis.
 - Transformation d'images ordinaires (crayon, aquarelle, pixel art, cartoon, sépia, néon, etc.) par filtres Pillow, sans poids.
 - Génération PNG par scènes géométriques, art abstrait, fractales, arbres et textures matériaux : aucun poids préentraîné ; les moteurs supplémentaires utilisent NumPy/Pillow.
 - Extraction d'images d'archives ZIP sans extraire les chemins arbitraires.
@@ -74,6 +76,50 @@ python -m brainhub.cli ingest ./mes_documents
 ```
 
 Les fichiers texte et code pris en charge sont indexés localement. Les répertoires sensibles, caches, dépendances et fichiers volumineux sont ignorés par sécurité.
+
+## Vision locale et extraction des régions
+
+L'analyse Pillow/NumPy décode l'image, calcule les couleurs dominantes et les contours, segmente des zones colorées connexes et retourne leurs rectangles normalisés. Les grandes régions disposent d'un aperçu PNG distinct. Ces zones sont des segments de pixels, pas la certitude qu'un segment corresponde à un objet entier.
+
+Pour exporter les segments :
+```bash
+python -m brainhub.cli vision-extract photo.png --output-dir ./vision-crops
+```
+
+Pour apprendre des catégories à partir de crops étiquetés, préparer un dossier par classe (par exemple `dataset/chat/`, `dataset/chien/`, `dataset/voiture/`). Placer dans ces dossiers des crops vérifiés manuellement, avec au moins trois images par classe. Puis :
+```bash
+python -m pip install -e ".[vision-training]"
+python -m brainhub.cli vision-train ./dataset --epochs 8
+python -m brainhub.cli vision-status
+```
+
+Ce petit CNN démarre avec des poids aléatoires et apprend uniquement à partir du dataset local fourni. Il ne devient pas un détecteur universel ; la qualité doit être évaluée sur des images distinctes. Sans checkpoint entraîné, les régions restent sans nom et l'état de modération demeure `not_classified`. Le système ne devine pas si une image appartient à une catégorie sensible quand il ne possède pas de classifieur vérifié.
+
+## Langues locales
+
+Les graines exactes du Cerveau source sont reprises pour le français, l'anglais et le lingala. Elles comportent seulement trois concepts partiellement couverts ; les autres langues sont déclarées mais ne sont pas encore initialisées. Exemple :
+```bash
+python -m brainhub.cli translate "Bonjour" --to lingala
+```
+Une phrase générale qui ne figure pas dans le micro-lexique n'est pas traduite par invention.
+
+## Cerveau neuronal local et Reservoir Computing
+
+Le dossier `brainhub/cereau_core/` contient un Transformer causal local inspiré de l'architecture Cerveau V2 : RoPE, RMSNorm, SwiGLU et tokenizer UTF-8 réversible. Il démarre sans checkpoint ; l'entraînement est optionnel et part des poids aléatoires.
+
+```bash
+python -m pip install -e ".[neural-training]"
+python -m brainhub.cli cereau-train ./mon-corpus --epochs 1 --batch-size 2 --max-steps 200
+python -m brainhub.cli cereau-status
+```
+
+Le checkpoint existant n'est jamais écrasé par le formateur ; utilise un nouveau chemin avec `--output`. Pour charger un chemin personnalisé, définis `BRAINHUB_CEREAU_CHECKPOINT` avant le lancement. L'activation de génération requiert toujours `BRAINHUB_ENABLE_CEREAU_GENERATION=1`.
+
+Le Transformer ne génère du texte qu'après un entraînement réel et l'activation explicite de `BRAINHUB_ENABLE_CEREAU_GENERATION=1`. Aucun poids de langage n'est téléchargé. Le tokenizer UTF-8 accepte plusieurs alphabets mais ne confère pas de compétence linguistique sans corpus et évaluation.
+
+Le routeur intègre un ESN clairsemé de 512 unités et 4 096 synapses récurrentes pour le classement d'intentions. `reservoir-status` calcule les coûts mémoire pour des réseaux plus grands sans les allouer. Le réservoir n'est pas un générateur de texte.
+
+Voir `docs/CERVEAU_CORE.md` pour les profils, les commandes et les limites.
 
 ## Génération d'images sans poids
 
@@ -109,7 +155,8 @@ API : `POST /transform` avec `filename`, `image_base64` et `prompt`. La sortie e
 
 - GET /health
 - POST /chat — JSON : {"message":"...", "conversation_id":"ma-session"}
-- POST /vision — JSON : {"filename":"image.png","image_base64":"..."}
+- POST /vision — JSON : {"filename":"image.png","image_base64":"..."} ; renvoie les régions et leurs aperçus PNG séparés.
+- POST /translate — JSON : {"text":"Bonjour","target_language":"lingala"} ; lexique exact uniquement.
 - POST /generate — JSON : {"prompt":"Dessine un robot","width":512,"height":512}
 - POST /transform — JSON : {"filename":"photo.jpg","image_base64":"...","prompt":"effet crayon"}
 - GET / — interface de chat.
@@ -143,4 +190,4 @@ python -m brainhub.cli stylegan2-project --network ./training-runs/mon-run/netwo
 
 **Prérequis importants :** PyTorch, CUDA, NVCC et un GPU NVIDIA. Le dépôt officiel recommande au moins 12 Go de VRAM pour ses essais. StyleGAN2 n'est pas un modèle texte-image généraliste : ses échantillons dépendent du dataset d'entraînement. Le code NVIDIA est soumis à une licence non commerciale de recherche/évaluation ; lire `third_party/stylegan2-ada-pytorch/LICENSE.txt` avant toute redistribution ou utilisation.
 
-Voir docs/ARCHITECTURE.md, docs/ROADMAP.md, docs/IMAGE_GENERATION.md, docs/IMAGE_GENERATION_SOURCES.md, docs/SCALING_UP_STYLEGAN2.md et SECURITY.md.
+Voir docs/ARCHITECTURE.md, docs/ROADMAP.md, docs/CERVEAU_CORE.md, docs/CERVEAU_FUSION.md, docs/REFERENCE_ECOSYSTEM.md, docs/IMAGE_GENERATION.md, docs/IMAGE_GENERATION_SOURCES.md, docs/SCALING_UP_STYLEGAN2.md et SECURITY.md.

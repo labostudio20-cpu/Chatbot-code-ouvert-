@@ -13,6 +13,11 @@ from .schemas import ChatResult, KnowledgeHit
 from .seed import ensure_seed_knowledge
 from .text import normalize, tokens
 from .tools import try_calculate
+from .language_bridge import language_status, parse_translation_request, translate_seeded
+from .reference_ecosystem import reference_ecosystem_status
+from .vision_training import classifier_status
+from .reservoir import build_seeded_reservoir_router
+from .cereau_core.runtime import CerveauRuntime
 
 
 class BrainHub:
@@ -23,6 +28,8 @@ class BrainHub:
         ensure_seed_knowledge(self.store)
         self.router = IntentRouter()
         self.neural_router = build_seeded_router()
+        self.reservoir_router = build_seeded_reservoir_router()
+        self.cereau_runtime = CerveauRuntime()
         self.agents = {
             spec.agent_id: SpecialistAgent(spec, self.store, self.memory)
             for spec in AGENTS
@@ -47,15 +54,39 @@ class BrainHub:
             return ChatResult("Écris une question ou une consigne pour commencer.", conversation_id)
 
         history = self.memory.recent(conversation_id)
-        if self._is_greeting(message):
-            response = (
-                "Bonjour ! Je suis Chatbot Code Ouvert. Je fonctionne localement à partir de "
-                "mon corpus et de mes outils. Pose-moi une question ; je préciserai lorsque "
-                "mes connaissances ne suffisent pas."
-            )
+        if self._is_greeting(message) or normalize(message) in {"mbote", "matondi"}:
+            if normalize(message) == "mbote":
+                response = "Mbote !"
+            elif normalize(message) == "matondi":
+                response = "Matondi !"
+            else:
+                response = (
+                    "Bonjour ! Je suis Chatbot Code Ouvert. Je fonctionne localement à partir de "
+                    "mon corpus et de mes outils. Pose-moi une question ; je préciserai lorsque "
+                    "mes connaissances ne suffisent pas."
+                )
             self.memory.add(conversation_id, "user", message)
             self.memory.add(conversation_id, "assistant", response)
             return ChatResult(response, conversation_id, ["dialogue"], confidence=0.99)
+
+        translation_request = parse_translation_request(message)
+        if translation_request:
+            source_text, target_language = translation_request
+            translated = translate_seeded(source_text, target_language)
+            if translated.get("translations"):
+                response = " / ".join(translated["translations"])
+                confidence = 0.99
+            elif translated["status"] == "seeded_match":
+                response = translated["message"] or "La forme dans la langue cible manque au corpus."
+                confidence = 0.5
+            else:
+                response = translated["message"]
+                confidence = 0.0
+            self.memory.add(conversation_id, "user", message)
+            self.memory.add(conversation_id, "assistant", response)
+            return ChatResult(response, conversation_id,
+                              ["Dialogue", "Connaissances linguistiques"],
+                              confidence=confidence)
 
         resolved = self._resolve_followup(message, history)
         calculation = try_calculate(message)
@@ -89,9 +120,15 @@ class BrainHub:
             )
 
         predicted_id, neural_confidence = self.neural_router.predict(resolved)
-        if neural_confidence >= 0.24 and all(item.agent_id != predicted_id for item in selected):
-            predicted = next(item for item in AGENTS if item.agent_id == predicted_id)
-            selected = [predicted] + selected[:2]
+        reservoir_id, reservoir_confidence = self.reservoir_router.predict(resolved)
+        candidates = [
+            (neural_confidence, predicted_id, 0.24),
+            (reservoir_confidence, reservoir_id, 0.30),
+        ]
+        for confidence_score, candidate_id, threshold in sorted(candidates, reverse=True):
+            if confidence_score >= threshold and all(item.agent_id != candidate_id for item in selected):
+                candidate = next(item for item in AGENTS if item.agent_id == candidate_id)
+                selected = [candidate] + selected[:2]
 
         results = [
             self.agents[spec.agent_id].run(resolved, conversation_id)
@@ -125,6 +162,15 @@ class BrainHub:
                 "\n\nJe n'ai pas trouvé de preuve documentaire suffisante pour compléter cette réponse."
             )
             confidence = 0.25
+        elif self.cereau_runtime.status()["enabled"]:
+            try:
+                answer = self.cereau_runtime.generate(resolved, max_new_tokens=96, temperature=0.65)
+                if not answer:
+                    answer = "Le modèle local n'a pas produit de texte exploitable."
+                confidence = 0.15
+            except (RuntimeError, ValueError):
+                answer = "Le checkpoint Cerveau local n'a pas pu produire une réponse exploitable."
+                confidence = 0.0
         else:
             answer = (
                 "Je n'ai pas trouvé de passage suffisamment pertinent dans mon corpus local "
@@ -146,11 +192,16 @@ class BrainHub:
             "intent_router_parameters": self.neural_router.parameter_count,
             "intent_router_training_examples": self.neural_router.examples_seen,
             "external_provider_required": False,
-            "generative_llm_loaded": False,
+            "generative_llm_loaded": self.cereau_runtime.status()["loaded"],
+            "language_support": language_status(),
+            "reference_ecosystem": reference_ecosystem_status(),
+            "vision": classifier_status(),
+            "cereau_core": self.cereau_runtime.status(),
+            "reservoir_router": self.reservoir_router.status(),
             "image_generation": {
                 "available": True,
                 "folder": "generation_d_images_agent",
-                "engines": ["scene", "bloom", "fractal"],
+                "engines": ["scene", "bloom", "fractal", "tree", "material"],
                 "text_to_image": "scene + bloom + fractal + tree + material",
                 "image_to_image": "pillow-classic-filters",
                 "requires_external_weights": False,
