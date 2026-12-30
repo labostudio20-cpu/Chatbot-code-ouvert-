@@ -1,0 +1,10 @@
+{
+  "name": "x-transformers",
+  "repository": "https://github.com/lucidrains/x-transformers.git",
+  "commit": "ee6b76f01c2590665a7a10549249ecd6b6c4be2e",
+  "imported_files": 81,
+  "imported_worktree_bytes": 40042918,
+  "source_method": "Codeload ZIP pinned to exact Git commit SHA",
+  "git_lfs_objects_downloaded": false,
+  "pretrained_weights_activated": false
+}

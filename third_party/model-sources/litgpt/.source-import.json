@@ -1,0 +1,10 @@
+{
+  "name": "LitGPT",
+  "repository": "https://github.com/Lightning-AI/litgpt.git",
+  "commit": "4738993a5e0190b851162a52173729827d3884e7",
+  "imported_files": 252,
+  "imported_worktree_bytes": 2857542,
+  "source_method": "Codeload ZIP pinned to exact Git commit SHA",
+  "git_lfs_objects_downloaded": false,
+  "pretrained_weights_activated": false
+}

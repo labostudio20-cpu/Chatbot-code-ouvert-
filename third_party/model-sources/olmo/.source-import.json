@@ -1,0 +1,10 @@
+{
+  "name": "OLMo",
+  "repository": "https://github.com/allenai/OLMo.git",
+  "commit": "090253dac6688f2532509daa7aa2eb5fae50e956",
+  "imported_files": 1354,
+  "imported_worktree_bytes": 231219353,
+  "source_method": "Codeload ZIP pinned to exact Git commit SHA",
+  "git_lfs_objects_downloaded": false,
+  "pretrained_weights_activated": false
+}

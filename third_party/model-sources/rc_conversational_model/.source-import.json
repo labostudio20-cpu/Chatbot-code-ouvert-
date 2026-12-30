@@ -1,0 +1,10 @@
+{
+  "name": "RC_Conversational_Model",
+  "repository": "https://github.com/PMUSKET2/RC_Conversational_Model.git",
+  "commit": "c1cb0b8cfeb82dbadb3005b3baf2042ae3e3b776",
+  "imported_files": 29,
+  "imported_worktree_bytes": 31539064,
+  "source_method": "Codeload ZIP pinned to exact Git commit SHA",
+  "git_lfs_objects_downloaded": false,
+  "pretrained_weights_activated": false
+}

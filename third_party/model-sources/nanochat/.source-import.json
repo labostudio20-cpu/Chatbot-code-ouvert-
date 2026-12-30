@@ -1,0 +1,10 @@
+{
+  "name": "nanochat",
+  "repository": "https://github.com/karpathy/nanochat.git",
+  "commit": "92d63d4e8bb4df75c3b71618f31ddde2378b2bcd",
+  "imported_files": 53,
+  "imported_worktree_bytes": 1123582,
+  "source_method": "Codeload ZIP pinned to exact Git commit SHA",
+  "git_lfs_objects_downloaded": false,
+  "pretrained_weights_activated": false
+}

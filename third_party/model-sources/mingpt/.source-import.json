@@ -1,0 +1,10 @@
+{
+  "name": "minGPT",
+  "repository": "https://github.com/karpathy/minGPT.git",
+  "commit": "37baab71b9abea1b76ab957409a1cc2fbfba8a26",
+  "imported_files": 18,
+  "imported_worktree_bytes": 200070,
+  "source_method": "Codeload ZIP pinned to exact Git commit SHA",
+  "git_lfs_objects_downloaded": false,
+  "pretrained_weights_activated": false
+}

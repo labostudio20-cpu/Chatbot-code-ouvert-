@@ -1,0 +1,10 @@
+{
+  "name": "DeepSeek-V3",
+  "repository": "https://github.com/deepseek-ai/DeepSeek-V3.git",
+  "commit": "9b4e9788e4a3a731f7567338ed15d3ec549ce03b",
+  "imported_files": 20,
+  "imported_worktree_bytes": 396227,
+  "source_method": "Codeload ZIP pinned to exact Git commit SHA",
+  "git_lfs_objects_downloaded": false,
+  "pretrained_weights_activated": false
+}

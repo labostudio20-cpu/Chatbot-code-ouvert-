@@ -1,0 +1,10 @@
+{
+  "name": "TinyLlama",
+  "repository": "https://github.com/jzhang38/TinyLlama.git",
+  "commit": "bf122247c486b6b897050e98cbb7bedae8eeba73",
+  "imported_files": 40,
+  "imported_worktree_bytes": 2661038,
+  "source_method": "Codeload ZIP pinned to exact Git commit SHA",
+  "git_lfs_objects_downloaded": false,
+  "pretrained_weights_activated": false
+}
