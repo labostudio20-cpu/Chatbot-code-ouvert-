@@ -8,11 +8,11 @@ L'archive mère `cerveau D ai.zip` (267 044 695 octets) est intègre et contient
 
 ## Import des dossiers sources dans le dépôt
 
-Le workflow `.github/workflows/import_reference_sources.yml` clone les 11 dépôts depuis leurs SHA exacts et le dépôt public `PMUSKET2/RC_Conversational_Model` depuis son commit vérifié. Il copie les arbres de fichiers dans :
+Le workflow `.github/workflows/import_reference_sources.yml` récupère des archives Codeload épinglées sur les SHA exacts des 11 dépôts et du dépôt public `PMUSKET2/RC_Conversational_Model`. Il copie les arbres de fichiers dans :
 
 `third_party/model-sources/<project_id>/`
 
-Les dossiers `.git` upstream ne sont pas copiés ; les fichiers de licence, README, code, tests, corpus et ressources versionnées le sont. Le marqueur `.source-import.json` enregistre l'origine et le commit vérifié. Les téléchargements Git LFS sont désactivés : les checkpoints externes LFS ne sont pas téléchargés.
+Les dossiers `.git` upstream ne sont pas copiés ; les fichiers de licence, README, code, tests, corpus et ressources versionnées le sont. Le marqueur `.source-import.json` enregistre l'origine et le commit vérifié. Les objets Git LFS ne sont pas matérialisés par Codeload : les grands poids stockés en LFS ne sont pas téléchargés.
 
 Une limite de 90 Mio par fichier évite de créer des commits refusés par GitHub pour un fichier de plus de 100 Mio. Aucun dossier existant n'est écrasé : une collision d'origine/commit non vérifiée arrête l'import.
 

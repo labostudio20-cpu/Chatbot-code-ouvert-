@@ -1,20 +1,22 @@
 from __future__ import annotations
 
-"""Import pinned source trees and reconstruct ZIPs from public Git commits.
+"""Import pinned public source trees and rebuild the nested ZIP collection.
 
-The uploaded private CerveauGeant ZIPs are inventoried separately. This script
-reconstructs only projects whose exact source commits are public and verified.
-Git LFS smudging is disabled: large pretrained weights are never fetched.
+Downloads are archive snapshots of exact Git commit SHAs via codeload.github.com.
+No model hub, checkpoint registry or Git LFS object download is used.
 """
 import argparse
 import hashlib
 import json
-import os
+import re
 import shutil
-import subprocess
 import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 CORE_MANIFEST = ROOT / "data" / "reference_model_sources.json"
@@ -22,6 +24,7 @@ RECEIVED_MANIFEST = ROOT / "data" / "received_archives_manifest.json"
 DESTINATION = ROOT / "third_party" / "model-sources"
 DISTRIBUTION = ROOT / "distribution" / "reference-source-archives"
 MAX_GIT_FILE_BYTES = 90 * 1024 * 1024
+COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 
 ARCHIVE_NAMES = {
     "deepseek_v3": "DeepSeek-V3-9b4e9788e4a3a731f7567338ed15d3ec549ce03b.zip",
@@ -36,14 +39,6 @@ ARCHIVE_NAMES = {
     "tinyllama": "TinyLlama-bf122247c486b6b897050e98cbb7bedae8eeba73.zip",
     "x_transformers": "x-transformers-ee6b76f01c2590665a7a10549249ecd6b6c4b.zip",
 }
-
-
-def run(command: list[str], cwd: Path | None = None, env: dict | None = None) -> str:
-    result = subprocess.run(
-        command, cwd=cwd, env=env, check=True, text=True,
-        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-    )
-    return result.stdout.strip()
 
 
 def load_projects() -> tuple[list[dict], dict]:
@@ -67,12 +62,73 @@ def load_projects() -> tuple[list[dict], dict]:
     return projects, received
 
 
+def validate_project(project: dict) -> tuple[str, str]:
+    parsed = urllib.parse.urlparse(project.get("url", ""))
+    if parsed.scheme != "https" or parsed.netloc != "github.com":
+        raise ValueError(f"Origine GitHub non autorisée : {project.get('url')!r}")
+    parts = parsed.path.strip("/").removesuffix(".git").split("/")
+    if len(parts) != 2 or not all(re.fullmatch(r"[A-Za-z0-9_.-]+", p) for p in parts):
+        raise ValueError(f"Chemin dépôt non valide : {parsed.path!r}")
+    if not COMMIT_RE.fullmatch(project.get("commit", "")):
+        raise ValueError(f"Commit SHA non valide pour {project.get('name')!r}")
+    if not re.fullmatch(r"[a-z0-9_-]+", project.get("id", "")):
+        raise ValueError(f"Identifiant de dossier non valide : {project.get('id')!r}")
+    return parts[0], parts[1]
+
+
+def download_pinned_archive(project: dict, destination: Path) -> None:
+    owner, name = validate_project(project)
+    url = f"https://codeload.github.com/{owner}/{name}/zip/{project['commit']}"
+    request = urllib.request.Request(
+        url,
+        headers={"User-Agent": "Chatbot-Code-Ouvert-Source-Importer/1.0"},
+    )
+    last_error = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=180) as response, destination.open("wb") as output:
+                while True:
+                    chunk = response.read(4 * 1024 * 1024)
+                    if not chunk:
+                        break
+                    output.write(chunk)
+            if not destination.is_file() or destination.stat().st_size == 0:
+                raise RuntimeError("Archive Codeload vide.")
+            return
+        except (OSError, urllib.error.URLError, TimeoutError) as exc:
+            last_error = exc
+            destination.unlink(missing_ok=True)
+            if attempt < 2:
+                time.sleep(2 ** attempt)
+    raise RuntimeError(f"Échec Codeload après trois tentatives : {type(last_error).__name__}")
+
+
+def extract_safe_archive(archive_path: Path, destination: Path) -> Path:
+    with zipfile.ZipFile(archive_path) as archive:
+        bad = archive.testzip()
+        if bad is not None:
+            raise RuntimeError(f"CRC ZIP invalide : {bad}")
+        names = [PurePosixPath(item.filename) for item in archive.infolist()]
+        if not names:
+            raise RuntimeError("Archive Codeload vide.")
+        if any(path.is_absolute() or ".." in path.parts for path in names):
+            raise RuntimeError("Chemin dangereux trouvé dans l'archive.")
+        roots = {path.parts[0] for path in names if path.parts}
+        if len(roots) != 1:
+            raise RuntimeError("L'archive ne contient pas une seule racine de dépôt.")
+        archive.extractall(destination)
+        root = destination / next(iter(roots))
+        if not root.is_dir():
+            raise RuntimeError("Dossier racine absent après extraction.")
+        return root
+
+
 def inspect_tree(repo: Path) -> tuple[int, int, list[dict]]:
     files = 0
     total_bytes = 0
     oversized = []
     for path in repo.rglob("*"):
-        if not path.is_file() or ".git" in path.parts:
+        if not path.is_file():
             continue
         size = path.stat().st_size
         files += 1
@@ -82,26 +138,36 @@ def inspect_tree(repo: Path) -> tuple[int, int, list[dict]]:
     return files, total_bytes, oversized
 
 
-def source_metadata(project: dict, files: int, bytes_total: int) -> dict:
+def digest_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(4 * 1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def source_metadata(project: dict, files: int, total_bytes: int) -> dict:
     return {
         "name": project["name"],
         "repository": project["url"],
         "commit": project["commit"],
         "imported_files": files,
-        "imported_worktree_bytes": bytes_total,
-        "git_lfs_smudge_disabled": True,
-        "pretrained_weights_downloaded": False,
+        "imported_worktree_bytes": total_bytes,
+        "source_method": "Codeload ZIP pinned to exact Git commit SHA",
+        "git_lfs_objects_downloaded": False,
+        "pretrained_weights_activated": False,
     }
 
 
-def import_project(project: dict, root: Path, archives_dir: Path) -> dict:
+def import_project(project: dict, root: Path, archives_dir: Path,
+                   temp_root: Path) -> dict:
+    validate_project(project)
     project_id = project["id"]
     commit = project["commit"]
-    if not project_id.replace("_", "").replace("-", "").isalnum():
-        raise ValueError(f"Identifiant non sûr : {project_id}")
     destination = root / project_id
     archive_path = archives_dir / project["archive_filename"]
     already_imported = False
+
     if destination.exists():
         marker = destination / ".source-import.json"
         if marker.is_file():
@@ -110,77 +176,47 @@ def import_project(project: dict, root: Path, archives_dir: Path) -> dict:
                 already_imported = True
             else:
                 raise FileExistsError(
-                    f"{destination} existe déjà à un autre commit. "
-                    "Aucun dossier existant n'a été remplacé."
+                    f"{destination} existe déjà à un autre commit. Aucun dossier écrasé."
                 )
         else:
             raise FileExistsError(
-                f"{destination} existe sans marqueur d'import vérifié. "
-                "Aucun dossier existant n'a été remplacé."
+                f"{destination} existe sans marqueur d'import vérifié. Aucun dossier écrasé."
             )
 
-    env = os.environ.copy()
-    env["GIT_LFS_SKIP_SMUDGE"] = "1"
-    env["GIT_TERMINAL_PROMPT"] = "0"
-    env["GIT_CONFIG_COUNT"] = "1"
-    env["GIT_CONFIG_KEY_0"] = "filter.lfs.smudge"
-    env["GIT_CONFIG_VALUE_0"] = "cat"
+    archive_path.parent.mkdir(parents=True, exist_ok=True)
+    download_pinned_archive(project, archive_path)
 
-    with tempfile.TemporaryDirectory(prefix=f"import-{project_id}-") as temp:
-        checkout = Path(temp) / "checkout"
-        run([
-            "git", "clone", "--filter=blob:none", "--no-checkout", "--no-tags",
-            project["url"], str(checkout)
-        ], env=env)
-        run(["git", "fetch", "--depth=1", "origin", commit], cwd=checkout, env=env)
-        run(["git", "checkout", "--detach", commit], cwd=checkout, env=env)
-        actual = run(["git", "rev-parse", "HEAD"], cwd=checkout, env=env)
-        if actual != commit:
-            raise RuntimeError(f"Commit vérifié incorrect pour {project['name']}: {actual}")
-
-        count, total_bytes, oversized = inspect_tree(checkout)
+    with tempfile.TemporaryDirectory(prefix=f"extract-{project_id}-", dir=temp_root) as tmp:
+        extracted_root = extract_safe_archive(archive_path, Path(tmp))
+        count, total_bytes, oversized = inspect_tree(extracted_root)
         if oversized:
             raise RuntimeError(
-                f"{project['name']} contient des fichiers individuels dépassant la limite GitHub : "
+                f"{project['name']} contient des fichiers >= 90 Mio, "
+                "qui ne peuvent pas être commités directement par GitHub : "
                 + json.dumps(oversized[:10], ensure_ascii=False)
             )
-
-        # Preserve the whole source worktree; exclude only the upstream .git database.
         if not already_imported:
-            shutil.copytree(
-                checkout, destination,
-                symlinks=True,
-                ignore=shutil.ignore_patterns(".git"),
-            )
+            shutil.copytree(extracted_root, destination, symlinks=True)
             metadata = source_metadata(project, count, total_bytes)
             (destination / ".source-import.json").write_text(
                 json.dumps(metadata, ensure_ascii=False, indent=2) + "\n",
                 encoding="utf-8",
             )
 
-        archive_path.parent.mkdir(parents=True, exist_ok=True)
-        prefix = project["name"].replace("/", "_").replace(" ", "_") + "/"
-        run([
-            "git", "archive", "--format=zip", f"--prefix={prefix}",
-            f"--output={archive_path}", commit
-        ], cwd=checkout, env=env)
-
     with zipfile.ZipFile(archive_path) as archive:
         bad = archive.testzip()
         if bad is not None:
-            raise RuntimeError(f"ZIP produit invalide pour {project['name']}: {bad}")
-    digest_state = hashlib.sha256()
-    with archive_path.open("rb") as source_file:
-        for chunk in iter(lambda: source_file.read(4 * 1024 * 1024), b""):
-            digest_state.update(chunk)
-    digest = digest_state.hexdigest()
+            raise RuntimeError(f"ZIP Codeload produit invalide pour {project['name']}: {bad}")
     return {
-        "id": project_id, "status": "already_imported" if already_imported else "imported",
-        "commit": commit, "directory": str(destination.relative_to(ROOT)),
-        "files": count, "worktree_bytes": total_bytes,
+        "id": project_id,
+        "status": "already_imported" if already_imported else "imported",
+        "commit": commit,
+        "directory": str(destination.relative_to(ROOT)),
+        "files": count,
+        "worktree_bytes": total_bytes,
         "archive": str(archive_path.relative_to(ROOT)),
         "archive_bytes": archive_path.stat().st_size,
-        "archive_sha256": digest,
+        "archive_sha256": digest_file(archive_path),
     }
 
 
@@ -212,7 +248,7 @@ def build_reconstructed_outer(projects: list[dict], archives_dir: Path,
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Importe les dossiers sources publics épinglés et reconstruit les ZIP du corpus."
+        description="Importe les dossiers source publics épinglés et reconstruit les ZIP du corpus."
     )
     parser.add_argument("--root", type=Path, default=DESTINATION)
     parser.add_argument("--archives", type=Path, default=DISTRIBUTION)
@@ -222,22 +258,23 @@ def main() -> int:
     projects, received_manifest = load_projects()
     args.root.mkdir(parents=True, exist_ok=True)
     args.archives.mkdir(parents=True, exist_ok=True)
+    tmp_root = ROOT / ".source-import-tmp"
+    tmp_root.mkdir(parents=True, exist_ok=True)
     results = []
     errors = []
 
     for project in projects:
         try:
-            results.append(import_project(project, args.root, args.archives))
+            results.append(import_project(project, args.root, args.archives, tmp_root))
         except Exception as exc:
             errors.append({
                 "id": project["id"], "status": "failed",
                 "error_type": type(exc).__name__, "message": str(exc)[:1500],
             })
 
-    output_dir = args.archives.parent
     outer = None
     if not errors:
-        outer = build_reconstructed_outer(projects, args.archives, output_dir)
+        outer = build_reconstructed_outer(projects, args.archives, args.archives.parent)
 
     report = {
         "status": "complete" if not errors else "partial_or_failed",
@@ -253,7 +290,7 @@ def main() -> int:
         "original_attachment_crc_verified": received_manifest["zip_attachments_crc_verified"],
         "original_cerveaugeant_custom_archives_transferred": False,
         "notice": (
-            "Les dossiers publics sont copiés depuis les commits épinglés. "
+            "Les dossiers source publics sont copiés depuis les commits épinglés. "
             "Les octets des ZIP CerveauGeant personnalisés restent séparés et ne sont pas remplacés "
             "par une reconstruction supposée identique."
         ),

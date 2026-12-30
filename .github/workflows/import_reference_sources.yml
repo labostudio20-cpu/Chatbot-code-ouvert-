@@ -27,7 +27,7 @@ jobs:
           fetch-depth: 1
           persist-credentials: true
 
-      - name: Import exact pinned source commits and rebuild ZIP archives
+      - name: Download exact Codeload commit snapshots and rebuild ZIP archives
         env:
           GIT_LFS_SKIP_SMUDGE: "1"
           GIT_TERMINAL_PROMPT: "0"
