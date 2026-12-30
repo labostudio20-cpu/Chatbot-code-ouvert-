@@ -6,7 +6,7 @@
   "projects": [
     {
       "id": "deepseek_v3",
-      "status": "imported",
+      "status": "already_imported",
       "commit": "9b4e9788e4a3a731f7567338ed15d3ec549ce03b",
       "directory": "third_party/model-sources/deepseek_v3",
       "files": 20,
@@ -17,7 +17,7 @@
     },
     {
       "id": "gpt_fast",
-      "status": "imported",
+      "status": "already_imported",
       "commit": "6ecad9b5b6b987d17ac4303965545873d0192086",
       "directory": "third_party/model-sources/gpt_fast",
       "files": 29,
@@ -28,7 +28,7 @@
     },
     {
       "id": "litgpt",
-      "status": "imported",
+      "status": "already_imported",
       "commit": "4738993a5e0190b851162a52173729827d3884e7",
       "directory": "third_party/model-sources/litgpt",
       "files": 252,
@@ -39,7 +39,7 @@
     },
     {
       "id": "llama_cpp",
-      "status": "imported",
+      "status": "already_imported",
       "commit": "d4c345d6c4c0396be18b5878fbf78359124a68bf",
       "directory": "third_party/model-sources/llama_cpp",
       "files": 4071,
@@ -50,7 +50,7 @@
     },
     {
       "id": "llms_from_scratch",
-      "status": "imported",
+      "status": "already_imported",
       "commit": "28769e19032a309a219e4bc4eb2c7dd4e37fef17",
       "directory": "third_party/model-sources/llms_from_scratch",
       "files": 361,
@@ -61,7 +61,7 @@
     },
     {
       "id": "mingpt",
-      "status": "imported",
+      "status": "already_imported",
       "commit": "37baab71b9abea1b76ab957409a1cc2fbfba8a26",
       "directory": "third_party/model-sources/mingpt",
       "files": 18,
@@ -72,7 +72,7 @@
     },
     {
       "id": "nanochat",
-      "status": "imported",
+      "status": "already_imported",
       "commit": "92d63d4e8bb4df75c3b71618f31ddde2378b2bcd",
       "directory": "third_party/model-sources/nanochat",
       "files": 53,
@@ -83,7 +83,7 @@
     },
     {
       "id": "nanogpt",
-      "status": "imported",
+      "status": "already_imported",
       "commit": "3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
       "directory": "third_party/model-sources/nanogpt",
       "files": 26,
@@ -94,7 +94,7 @@
     },
     {
       "id": "olmo",
-      "status": "imported",
+      "status": "already_imported",
       "commit": "090253dac6688f2532509daa7aa2eb5fae50e956",
       "directory": "third_party/model-sources/olmo",
       "files": 1354,
@@ -105,7 +105,7 @@
     },
     {
       "id": "tinyllama",
-      "status": "imported",
+      "status": "already_imported",
       "commit": "bf122247c486b6b897050e98cbb7bedae8eeba73",
       "directory": "third_party/model-sources/tinyllama",
       "files": 40,
@@ -116,7 +116,7 @@
     },
     {
       "id": "x_transformers",
-      "status": "imported",
+      "status": "already_imported",
       "commit": "ee6b76f01c2590665a7a10549249ecd6b6c4be2e",
       "directory": "third_party/model-sources/x_transformers",
       "files": 81,
@@ -127,7 +127,7 @@
     },
     {
       "id": "rc_conversational_model",
-      "status": "imported",
+      "status": "already_imported",
       "commit": "c1cb0b8cfeb82dbadb3005b3baf2042ae3e3b776",
       "directory": "third_party/model-sources/rc_conversational_model",
       "files": 29,
