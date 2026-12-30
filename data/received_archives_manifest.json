@@ -6,7 +6,7 @@
   "zip_attachments_crc_verified": 18,
   "zip_attachments_not_individually_verified": 4,
   "notes": [
-    "Le ZIP mère cerveau D ai.zip a été vérifié et contient 12 archives internes ; les onze dépôts de code et l'archive Qwen vide sont référencés.",
+    "Le ZIP mère cerveau D ai.zip est intègre et ses 12 ZIP internes ont été extraits/vérifiés ; QwenDownloads est vide.",
     "Les onze dépôts open source peuvent être reconstruits aux commits épinglés et importés comme dossiers dans le dépôt.",
     "Les archives CerveauGeant et CERVEAU IA personnalisées ne sont pas toutes reconstructibles depuis des dépôts publics ; leurs octets originaux ne sont pas encore dans GitHub.",
     "Les archives de plus de 100 Mio qui n'ont pas pu être matérialisées restent recensées sans SHA inventé.",
@@ -43,11 +43,13 @@
     {
       "name": "OLMo-090253dac6688f2532509daa7aa2eb5fae50e956.zip",
       "size_bytes": 174162990,
-      "sha256": "fc9c681f5b5a4d2f161e7ab23bb9fa3da52e1bc3fd49c1eca9729d188ef8576a",
-      "crc_valid": true,
+      "sha256": null,
+      "crc_valid": null,
       "entries": 1862,
       "uncompressed_bytes": 231219353,
-      "role": "source OLMo extrait et vérifié depuis l'archive mère"
+      "role": "pièce jointe séparée non vérifiée individuellement ; une copie imbriquée dans cerveau D ai.zip a été extraite, passée au CRC et hachée",
+      "nested_copy_sha256": "fc9c681f5b5a4d2f161e7ab23bb9fa3da52e1bc3fd49c1eca9729d188ef8576a",
+      "nested_copy_crc_valid": true
     },
     {
       "name": "QwenDownloads.zip",
