@@ -1,0 +1,28 @@
+{
+  "vocab_size": 5000,
+  "input_dim": 64,
+  "reservoirs": [
+    {
+      "size": 4096,
+      "spectral_radius": 0.9,
+      "sparsity": 0.02,
+      "input_scaling": 0.5,
+      "leak_rate": 0.1,
+      "activation": "tanh",
+      "bias_scaling": 0.0
+    },
+    {
+      "size": 4096,
+      "spectral_radius": 0.9,
+      "sparsity": 0.02,
+      "input_scaling": 0.5,
+      "leak_rate": 0.2,
+      "activation": "tanh",
+      "bias_scaling": 0.0
+    }
+  ],
+  "ridge_lambda": 0.001,
+  "washout_steps": 50,
+  "random_seed": 42,
+  "use_bias": true
+}

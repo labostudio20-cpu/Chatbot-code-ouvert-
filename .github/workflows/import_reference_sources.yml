@@ -1,0 +1,57 @@
+name: Import pinned AI source projects and publish reconstructed archives
+
+on:
+  push:
+    paths:
+      - "data/reference_model_sources.json"
+      - "data/received_archives_manifest.json"
+      - "scripts/import_reference_sources.py"
+      - ".github/workflows/import_reference_sources.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reference-source-import-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  import-source-projects:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: true
+
+      - name: Download exact Codeload commit snapshots and rebuild ZIP archives
+        env:
+          GIT_LFS_SKIP_SMUDGE: "1"
+          GIT_TERMINAL_PROMPT: "0"
+        run: python scripts/import_reference_sources.py
+
+      - name: Commit imported source folders to this repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add third_party/model-sources data/reference_import_report.json
+          if git diff --cached --quiet; then
+            echo "All pinned source projects are already imported."
+          else
+            git commit -m "Import all pinned AI source project folders"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - name: Publish reconstructed original source ZIP collection
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cerveau-source-projects-and-reconstructed-ZIPs
+          path: |
+            distribution/cerveau_D_ai_reconstruit.zip
+            distribution/reference-source-archives/*.zip
+            data/reference_import_report.json
+          if-no-files-found: error
+          retention-days: 90

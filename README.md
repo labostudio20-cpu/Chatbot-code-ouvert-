@@ -190,4 +190,6 @@ python -m brainhub.cli stylegan2-project --network ./training-runs/mon-run/netwo
 
 **Prérequis importants :** PyTorch, CUDA, NVCC et un GPU NVIDIA. Le dépôt officiel recommande au moins 12 Go de VRAM pour ses essais. StyleGAN2 n'est pas un modèle texte-image généraliste : ses échantillons dépendent du dataset d'entraînement. Le code NVIDIA est soumis à une licence non commerciale de recherche/évaluation ; lire `third_party/stylegan2-ada-pytorch/LICENSE.txt` avant toute redistribution ou utilisation.
 
-Voir docs/ARCHITECTURE.md, docs/ROADMAP.md, docs/CERVEAU_CORE.md, docs/CERVEAU_FUSION.md, docs/REFERENCE_ECOSYSTEM.md, docs/IMAGE_GENERATION.md, docs/IMAGE_GENERATION_SOURCES.md, docs/SCALING_UP_STYLEGAN2.md et SECURITY.md.
+Le transfert des archives reçues est suivi dans `data/received_archives_manifest.json` et `docs/RECEIVED_ARCHIVES_TRANSFER.md`. Le workflow `Import pinned AI source projects and publish reconstructed archives` importe les dossiers sources exacts dans `third_party/model-sources/` et publie les ZIP reconstruits comme artefact Actions.
+
+Voir docs/ARCHITECTURE.md, docs/ROADMAP.md, docs/CERVEAU_CORE.md, docs/CERVEAU_FUSION.md, docs/REFERENCE_ECOSYSTEM.md, docs/RECEIVED_ARCHIVES_TRANSFER.md, docs/IMAGE_GENERATION.md, docs/IMAGE_GENERATION_SOURCES.md, docs/SCALING_UP_STYLEGAN2.md et SECURITY.md.

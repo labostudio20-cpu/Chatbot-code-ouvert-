@@ -1,0 +1,145 @@
+Artificial intelligence
+Machine learning
+Deep learning
+Neural network
+Natural language processing
+Computer vision
+Reinforcement learning
+Supervised learning
+Unsupervised learning
+Convolutional neural network
+Recurrent neural network
+Transformer (machine learning)
+Generative adversarial network
+Computer science
+Algorithm
+Data structure
+Programming language
+Python (programming language)
+Java (programming language)
+C++
+JavaScript
+Software engineering
+Database
+SQL
+Operating system
+Linux
+Windows
+Computer architecture
+Computer network
+Internet
+World Wide Web
+Cybersecurity
+Cryptography
+Blockchain
+Cloud computing
+Distributed computing
+Quantum computing
+Mathematics
+Statistics
+Probability theory
+Linear algebra
+Calculus
+Discrete mathematics
+Graph theory
+Number theory
+Physics
+Classical mechanics
+Quantum mechanics
+Thermodynamics
+Electromagnetism
+Relativity
+Particle physics
+Astrophysics
+Cosmology
+Chemistry
+Organic chemistry
+Inorganic chemistry
+Physical chemistry
+Biochemistry
+Biology
+Evolution
+Genetics
+Molecular biology
+Ecology
+Neuroscience
+Cell biology
+Microbiology
+History
+World War I
+World War II
+Ancient Rome
+Ancient Greece
+Ancient Egypt
+Renaissance
+Industrial Revolution
+Cold War
+American Revolution
+French Revolution
+Philosophy
+Ethics
+Epistemology
+Metaphysics
+Logic
+Political philosophy
+Existentialism
+Phenomenology
+Economics
+Macroeconomics
+Microeconomics
+Game theory
+Behavioral economics
+International trade
+Psychology
+Cognitive psychology
+Developmental psychology
+Social psychology
+Clinical psychology
+Neuroscience
+Literature
+William Shakespeare
+Poetry
+Novel
+Drama
+Fiction
+Sociology
+Anthropology
+Political science
+Democracy
+Capitalism
+Socialism
+Law
+Geography
+Climate
+Ecology
+Environmental science
+Climate change
+Renewable energy
+Music
+Art
+Architecture
+Film
+Theater
+Medicine
+Anatomy
+Physiology
+Pharmacology
+Pathology
+Surgery
+Astronomy
+Solar system
+Galaxy
+Black hole
+Big Bang
+Universe
+Engineering
+Electrical engineering
+Mechanical engineering
+Civil engineering
+Chemical engineering
+Aerospace engineering
+Robotics
+Automation
+Nanotechnology
+Biotechnology
+Genetics engineering

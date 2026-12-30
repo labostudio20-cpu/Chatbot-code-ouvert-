@@ -1,0 +1,146 @@
+{
+  "status": "complete",
+  "source_project_count": 12,
+  "imported_or_verified_count": 12,
+  "errors": [],
+  "projects": [
+    {
+      "id": "deepseek_v3",
+      "status": "imported",
+      "commit": "9b4e9788e4a3a731f7567338ed15d3ec549ce03b",
+      "directory": "third_party/model-sources/deepseek_v3",
+      "files": 20,
+      "worktree_bytes": 396227,
+      "archive": "distribution/reference-source-archives/DeepSeek-V3-9b4e9788e4a3a731f7567338ed15d3ec549ce03b.zip",
+      "archive_bytes": 270072,
+      "archive_sha256": "2ba86ca775e02670fd67c9819708b85abb9238a69e6bb49dccf45a75797b8cf8"
+    },
+    {
+      "id": "gpt_fast",
+      "status": "imported",
+      "commit": "6ecad9b5b6b987d17ac4303965545873d0192086",
+      "directory": "third_party/model-sources/gpt_fast",
+      "files": 29,
+      "worktree_bytes": 159592,
+      "archive": "distribution/reference-source-archives/gpt-fast-6ecad9b5b6b987d17ac4303965545873d0192086.zip",
+      "archive_bytes": 57941,
+      "archive_sha256": "e80381cc5cdea2e26cc9ee48106d92a38bd11457bafd42badffe8da851112d82"
+    },
+    {
+      "id": "litgpt",
+      "status": "imported",
+      "commit": "4738993a5e0190b851162a52173729827d3884e7",
+      "directory": "third_party/model-sources/litgpt",
+      "files": 252,
+      "worktree_bytes": 2857542,
+      "archive": "distribution/reference-source-archives/litgpt-4738993a5e0190b851162a52173729827d3884e7.zip",
+      "archive_bytes": 1289492,
+      "archive_sha256": "ade272bd67e119979a0f9a8f2a9bda78831842f9eeb9d83d3c11f9651788ab9c"
+    },
+    {
+      "id": "llama_cpp",
+      "status": "imported",
+      "commit": "d4c345d6c4c0396be18b5878fbf78359124a68bf",
+      "directory": "third_party/model-sources/llama_cpp",
+      "files": 4071,
+      "worktree_bytes": 183554849,
+      "archive": "distribution/reference-source-archives/llama.cpp-d4c345d6c4c0396be18b5878fbf78359124a68bf.zip",
+      "archive_bytes": 41484380,
+      "archive_sha256": "b7c5576a1eee3351cbe5f54ff2b5b382cd71227141d0969aae7995643182e8b9"
+    },
+    {
+      "id": "llms_from_scratch",
+      "status": "imported",
+      "commit": "28769e19032a309a219e4bc4eb2c7dd4e37fef17",
+      "directory": "third_party/model-sources/llms_from_scratch",
+      "files": 361,
+      "worktree_bytes": 7434943,
+      "archive": "distribution/reference-source-archives/LLMs-from-scratch-28769e19032a309a219e4bc4eb2c7dd4e3.zip",
+      "archive_bytes": 2752603,
+      "archive_sha256": "3d3a6267fed65b7e2080157b06516fb30c2d727a8362d6adc2576d785011ab7e"
+    },
+    {
+      "id": "mingpt",
+      "status": "imported",
+      "commit": "37baab71b9abea1b76ab957409a1cc2fbfba8a26",
+      "directory": "third_party/model-sources/mingpt",
+      "files": 18,
+      "worktree_bytes": 200070,
+      "archive": "distribution/reference-source-archives/minGPT-37baab71b9abea1b76ab957409a1cc2fbfba8a26.zip",
+      "archive_bytes": 148665,
+      "archive_sha256": "a27fa0794218f0febaaf1c9ef9ec696cdb08125a7a1a993bbdf59d6deea8dcac"
+    },
+    {
+      "id": "nanochat",
+      "status": "imported",
+      "commit": "92d63d4e8bb4df75c3b71618f31ddde2378b2bcd",
+      "directory": "third_party/model-sources/nanochat",
+      "files": 53,
+      "worktree_bytes": 1123582,
+      "archive": "distribution/reference-source-archives/nanochat-92d63d4e8bb4df75c3b71618f31ddde2378b2bcd.zip",
+      "archive_bytes": 421434,
+      "archive_sha256": "8c43d2f621eb04136253e7af4dfc63b8430efeb0365a52118e09e0ea366bd35d"
+    },
+    {
+      "id": "nanogpt",
+      "status": "imported",
+      "commit": "3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+      "directory": "third_party/model-sources/nanogpt",
+      "files": 26,
+      "worktree_bytes": 579917,
+      "archive": "distribution/reference-source-archives/nanoGPT-3adf61e154c3fe3fca428ad6bc3818b27a3b8291.zip",
+      "archive_bytes": 442679,
+      "archive_sha256": "9dffdd9e068d36f786bbc47d8b5b5de723e730f5e9e6cec620dbf92177d5c99a"
+    },
+    {
+      "id": "olmo",
+      "status": "imported",
+      "commit": "090253dac6688f2532509daa7aa2eb5fae50e956",
+      "directory": "third_party/model-sources/olmo",
+      "files": 1354,
+      "worktree_bytes": 231219353,
+      "archive": "distribution/reference-source-archives/OLMo-090253dac6688f2532509daa7aa2eb5fae50e956.zip",
+      "archive_bytes": 169710707,
+      "archive_sha256": "7053e1bc0f7e3ff25c5dc3c10687cf41cdd8d4243bea87c228525cb841234495"
+    },
+    {
+      "id": "tinyllama",
+      "status": "imported",
+      "commit": "bf122247c486b6b897050e98cbb7bedae8eeba73",
+      "directory": "third_party/model-sources/tinyllama",
+      "files": 40,
+      "worktree_bytes": 2661038,
+      "archive": "distribution/reference-source-archives/TinyLlama-bf122247c486b6b897050e98cbb7bedae8eeba73.zip",
+      "archive_bytes": 2380031,
+      "archive_sha256": "dcf085c0e349133814843968277a4b4b52982993f4eb28da3d737084f5902fa0"
+    },
+    {
+      "id": "x_transformers",
+      "status": "imported",
+      "commit": "ee6b76f01c2590665a7a10549249ecd6b6c4be2e",
+      "directory": "third_party/model-sources/x_transformers",
+      "files": 81,
+      "worktree_bytes": 40042918,
+      "archive": "distribution/reference-source-archives/x-transformers-ee6b76f01c2590665a7a10549249ecd6b6c4b.zip",
+      "archive_bytes": 39453427,
+      "archive_sha256": "a026875cdd1ed30b29dfc9afbc3f3e2f2935e2f229eda2994670c65232089dc8"
+    },
+    {
+      "id": "rc_conversational_model",
+      "status": "imported",
+      "commit": "c1cb0b8cfeb82dbadb3005b3baf2042ae3e3b776",
+      "directory": "third_party/model-sources/rc_conversational_model",
+      "files": 29,
+      "worktree_bytes": 31539064,
+      "archive": "distribution/reference-source-archives/RC_Conversational_Model-main.zip",
+      "archive_bytes": 18717077,
+      "archive_sha256": "8bb2f7200c0fbe93938682d05301026bb369c2c78c0ed7d77746470a2d3132d5"
+    }
+  ],
+  "outer_archive": "distribution/cerveau_D_ai_reconstruit.zip",
+  "outer_archive_bytes": 258413843,
+  "original_uploaded_zip_attachments": 22,
+  "original_attachment_crc_verified": 18,
+  "original_cerveaugeant_custom_archives_transferred": false,
+  "notice": "Les dossiers source publics sont copiés depuis les commits épinglés. Les octets des ZIP CerveauGeant personnalisés restent séparés et ne sont pas remplacés par une reconstruction supposée identique."
+}

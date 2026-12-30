@@ -1,0 +1,225 @@
+{
+  "schema": 1,
+  "repository": "labostudio20-cpu/Chatbot-code-ouvert-",
+  "source": "Pièces jointes de cette conversation",
+  "total_zip_attachments": 22,
+  "zip_attachments_crc_verified": 18,
+  "zip_attachments_not_individually_verified": 4,
+  "notes": [
+    "Le ZIP mère cerveau D ai.zip est intègre et ses 12 ZIP internes ont été extraits/vérifiés ; QwenDownloads est vide.",
+    "Les onze dépôts open source peuvent être reconstruits aux commits épinglés et importés comme dossiers dans le dépôt.",
+    "Les archives CerveauGeant et CERVEAU IA personnalisées ne sont pas toutes reconstructibles depuis des dépôts publics ; leurs octets originaux ne sont pas encore dans GitHub.",
+    "Les archives de plus de 100 Mio qui n'ont pas pu être matérialisées restent recensées sans SHA inventé.",
+    "Le dépôt ne doit pas prétendre contenir un binaire ZIP tant que le fichier n'apparaît pas réellement dans l'arbre ou dans les artefacts Actions."
+  ],
+  "attachments": [
+    {
+      "name": "cerveau D ai.zip",
+      "size_bytes": 267044695,
+      "sha256": "864de3a9e6dfc2cafc2d8692bda990b969e0e18f62c0e73c5bb6a87362d328a7",
+      "crc_valid": true,
+      "entries": 12,
+      "uncompressed_bytes": 270267146,
+      "role": "archive mère contenant les onze dépôts source ci-dessous et QwenDownloads"
+    },
+    {
+      "name": "DeepSeek-V3-9b4e9788e4a3a731f7567338ed15d3ec549ce03b.zip",
+      "size_bytes": 278353,
+      "sha256": "4a2e475012171f47d07823be76efe05be7667cbdcbf5507c7fea5e825b9a5a50",
+      "crc_valid": true,
+      "entries": 28,
+      "uncompressed_bytes": 396227,
+      "role": "source DeepSeek-V3"
+    },
+    {
+      "name": "LLMs-from-scratch-28769e19032a309a219e4bc4eb2c7dd4e3.zip",
+      "size_bytes": 3074021,
+      "sha256": "2abf0c6c285e0c2c97494d8273cc313c1e47a1795745f2c2b4a91fe93cdbd3c2",
+      "crc_valid": true,
+      "entries": 458,
+      "uncompressed_bytes": 7434943,
+      "role": "source LLMs-from-scratch"
+    },
+    {
+      "name": "OLMo-090253dac6688f2532509daa7aa2eb5fae50e956.zip",
+      "size_bytes": 174162990,
+      "sha256": null,
+      "crc_valid": null,
+      "entries": 1862,
+      "uncompressed_bytes": 231219353,
+      "role": "pièce jointe séparée non vérifiée individuellement ; une copie imbriquée dans cerveau D ai.zip a été extraite, passée au CRC et hachée",
+      "nested_copy_sha256": "fc9c681f5b5a4d2f161e7ab23bb9fa3da52e1bc3fd49c1eca9729d188ef8576a",
+      "nested_copy_crc_valid": true
+    },
+    {
+      "name": "QwenDownloads.zip",
+      "size_bytes": 302,
+      "sha256": "585d74efc34b104c7490a8c77b6d31bda9f5ef7129c141b2a6b97753bfcaca4d",
+      "crc_valid": true,
+      "entries": 2,
+      "uncompressed_bytes": 0,
+      "role": "archive vide : deux entrées, zéro octet de contenu"
+    },
+    {
+      "name": "TinyLlama-bf122247c486b6b897050e98cbb7bedae8eeba73.zip",
+      "size_bytes": 2398909,
+      "sha256": "cb839993dd5d5da7662a075ac1021bdfad098c3b55c9b32ac14b526fa7858bbe",
+      "crc_valid": true,
+      "entries": 49,
+      "uncompressed_bytes": 2661038,
+      "role": "source TinyLlama"
+    },
+    {
+      "name": "gpt-fast-6ecad9b5b6b987d17ac4303965545873d0192086.zip",
+      "size_bytes": 67071,
+      "sha256": "569dfde0f712b11c614802cf7dc24afd00cd93d3a5dc0dbed7f82396987ef868",
+      "crc_valid": true,
+      "entries": 34,
+      "uncompressed_bytes": 159592,
+      "role": "source gpt-fast"
+    },
+    {
+      "name": "litgpt-4738993a5e0190b851162a52173729827d3884e7.zip",
+      "size_bytes": 1392556,
+      "sha256": "f5d6b6812f82274be3402da59df6cefe7dc5cd27c1e871d48570f3e9c9972ea2",
+      "crc_valid": true,
+      "entries": 309,
+      "uncompressed_bytes": 2857542,
+      "role": "source LitGPT"
+    },
+    {
+      "name": "llama.cpp-d4c345d6c4c0396be18b5878fbf78359124a68bf.zip",
+      "size_bytes": 48323402,
+      "sha256": "4694991d038567b47a72098da031cb7b042379011970f38e4b7a58ec866b5d90",
+      "crc_valid": true,
+      "entries": 4469,
+      "uncompressed_bytes": 183554849,
+      "role": "source llama.cpp"
+    },
+    {
+      "name": "minGPT-37baab71b9abea1b76ab957409a1cc2fbfba8a26.zip",
+      "size_bytes": 153920,
+      "sha256": "72606d159ce1f033dd8b0c50eb86c768a43d83373b415cda24e9a5f7ed2e55c6",
+      "crc_valid": true,
+      "entries": 25,
+      "uncompressed_bytes": 200070,
+      "role": "source minGPT"
+    },
+    {
+      "name": "nanoGPT-3adf61e154c3fe3fca428ad6bc3818b27a3b8291.zip",
+      "size_bytes": 453473,
+      "sha256": "915cf973daa7a1bf166c877f4c7874c40b73b66f578da5403217f284b4607b43",
+      "crc_valid": true,
+      "entries": 34,
+      "uncompressed_bytes": 579917,
+      "role": "source nanoGPT"
+    },
+    {
+      "name": "nanochat-92d63d4e8bb4df75c3b71618f31ddde2378b2bcd.zip",
+      "size_bytes": 460791,
+      "sha256": "8e5106a65567bd5c634c293e6b546782fd82c5ee0127e78d5c8eb86c85c76449",
+      "crc_valid": true,
+      "entries": 64,
+      "uncompressed_bytes": 1123582,
+      "role": "source nanochat"
+    },
+    {
+      "name": "x-transformers-ee6b76f01c2590665a7a10549249ecd6b6c4b.zip",
+      "size_bytes": 39501358,
+      "sha256": "7a6ef61771813b8a7f279ecb26e4215eb154ec399a55eab2cdc1dfcee85db5e3",
+      "crc_valid": true,
+      "entries": 87,
+      "uncompressed_bytes": 40042918,
+      "role": "source x-transformers"
+    },
+    {
+      "name": "CerveauGeant_Noyau.zip",
+      "size_bytes": 86506,
+      "sha256": "43212e0a3761257eb3d56c3181f55e5aaa37f169168481ec66b08d943b420c6d",
+      "crc_valid": true,
+      "entries": 39,
+      "uncompressed_bytes": 261655,
+      "role": "archive CerveauGeant - non encore transférée comme binaire"
+    },
+    {
+      "name": "CerveauGeant_Sources_1.zip",
+      "size_bytes": 174163248,
+      "sha256": null,
+      "crc_valid": null,
+      "entries": null,
+      "uncompressed_bytes": null,
+      "role": "non matérialisée : limite de récupération 100 Mio, binaire non transféré"
+    },
+    {
+      "name": "CerveauGeant_Sources_2.zip",
+      "size_bytes": 87825278,
+      "sha256": "65b11afaec6f7e59177d9dbc1aaebbf09602c9983571cd7df3c4aae90d10ec25",
+      "crc_valid": true,
+      "entries": 2,
+      "uncompressed_bytes": 87824760,
+      "role": "archive CerveauGeant - contient llama.cpp et x-transformers en ZIP imbriqués, non transférée comme binaire"
+    },
+    {
+      "name": "CerveauGeant_Sources_3.zip",
+      "size_bytes": 8281546,
+      "sha256": "d9a57901b9f6ea38fc44cb58bd61c79da5765718a4d32451bc87183b788ae0b2",
+      "crc_valid": true,
+      "entries": 9,
+      "uncompressed_bytes": 8279396,
+      "role": "archive CerveauGeant - contient neuf ZIP imbriqués, non transférée comme binaire"
+    },
+    {
+      "name": "CerveauGeant_Offline_Core.zip",
+      "size_bytes": 453666,
+      "sha256": "ecd9d2d2b0327bef25e12815d536e066dccfe4e5e4af7f6186f9eb349b37db30",
+      "crc_valid": true,
+      "entries": 39,
+      "uncompressed_bytes": 1493694,
+      "role": "archive CerveauGeant - non encore transférée comme binaire"
+    },
+    {
+      "name": "CerveauGeant_0.3.0_Unique.zip (pièce jointe A)",
+      "size_bytes": 260549759,
+      "sha256": null,
+      "crc_valid": null,
+      "entries": null,
+      "uncompressed_bytes": null,
+      "role": "non matérialisée : limite de récupération 100 Mio, binaire non transféré"
+    },
+    {
+      "name": "CerveauGeant_0.3.0_Unique.zip (pièce jointe B)",
+      "size_bytes": 260549759,
+      "sha256": null,
+      "crc_valid": null,
+      "entries": null,
+      "uncompressed_bytes": null,
+      "role": "seconde pièce jointe, non matérialisée : limite 100 Mio, binaire non transféré"
+    },
+    {
+      "name": "RC_Conversational_Model-main.zip",
+      "size_bytes": 18714917,
+      "sha256": "d4e4b96fd3972fa74830bfa6e6ad3761d5d58ef57b23c9f47265808965bccbc5",
+      "crc_valid": true,
+      "entries": 30,
+      "uncompressed_bytes": 31539064,
+      "role": "source du dépôt public PMUSKET2/RC_Conversational_Model"
+    },
+    {
+      "name": "CERVEAU_IA_PYTHON_V3_1_CODE.zip",
+      "size_bytes": 578209,
+      "sha256": "cf123d08ea6711b56ab20e1cd8eab48e58e97fc30134652a5ffead4a1f4a9bae",
+      "crc_valid": true,
+      "entries": 321,
+      "uncompressed_bytes": 1453423,
+      "role": "archive du Cerveau IA Python V3.1 - non encore transférée comme binaire"
+    }
+  ],
+  "additional_public_source": {
+    "repository": "PMUSKET2/RC_Conversational_Model",
+    "url": "https://github.com/PMUSKET2/RC_Conversational_Model.git",
+    "commit": "c1cb0b8cfeb82dbadb3005b3baf2042ae3e3b776",
+    "archive_name": "RC_Conversational_Model-main.zip",
+    "files_in_git_tree": 29,
+    "note": "Dépôt public correspondant à l'archive jointe ; comprend les sources et des fichiers reservoir .pkl conservés comme contenu d'archive, mais non activés par Chatbot Code Ouvert."
+  }
+}

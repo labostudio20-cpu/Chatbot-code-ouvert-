@@ -4,13 +4,13 @@
   "source_archive_sha256": "864de3a9e6dfc2cafc2d8692bda990b969e0e18f62c0e73c5bb6a87362d328a7",
   "source_archive_bytes": 267044695,
   "source_file_count": 6306,
-  "note": "6 306 entrées de fichiers au total, dont 6 305 fichiers non vides et 1 entrée QwenDownloads vide. Sources de code ; aucun poids de production.",
+  "note": "SHA-1 complets vérifiés auprès de GitHub. Les noms des ZIP d'origine conservent leur identifiant abrégé historique.",
   "projects": [
     {
       "id": "deepseek_v3",
       "name": "DeepSeek-V3",
       "url": "https://github.com/deepseek-ai/DeepSeek-V3.git",
-      "commit": "9b4e9788e4a3a731f7567338ed15d3ec549ce03",
+      "commit": "9b4e9788e4a3a731f7567338ed15d3ec549ce03b",
       "files": 20,
       "role": "Architecture MoE et code de modèle."
     },
@@ -42,7 +42,7 @@
       "id": "llms_from_scratch",
       "name": "LLMs-from-scratch",
       "url": "https://github.com/rasbt/LLMs-from-scratch.git",
-      "commit": "28769e19032a309a219e4bc4eb2c7dd4e3",
+      "commit": "28769e19032a309a219e4bc4eb2c7dd4e37fef17",
       "files": 361,
       "role": "Construction et entraînement pédagogique GPT."
     },
@@ -90,7 +90,7 @@
       "id": "x_transformers",
       "name": "x-transformers",
       "url": "https://github.com/lucidrains/x-transformers.git",
-      "commit": "ee6b76f01c2590665a7a10549249ecd6b6c4be2",
+      "commit": "ee6b76f01c2590665a7a10549249ecd6b6c4be2e",
       "files": 81,
       "role": "Composants Transformer, dont variantes de vision."
     }
@@ -102,7 +102,5 @@
       "non_empty_files": 0,
       "note": "Archive source vide ; aucun dépôt ni poids ne sont inventés."
     }
-  ],
-  "source_file_count_including_empty_entries": 6306,
-  "non_empty_source_file_count": 6305
+  ]
 }

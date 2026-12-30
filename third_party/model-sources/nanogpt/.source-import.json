@@ -1,0 +1,10 @@
+{
+  "name": "nanoGPT",
+  "repository": "https://github.com/karpathy/nanoGPT.git",
+  "commit": "3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+  "imported_files": 26,
+  "imported_worktree_bytes": 579917,
+  "source_method": "Codeload ZIP pinned to exact Git commit SHA",
+  "git_lfs_objects_downloaded": false,
+  "pretrained_weights_activated": false
+}

@@ -1,0 +1,10 @@
+{
+  "name": "LLMs-from-scratch",
+  "repository": "https://github.com/rasbt/LLMs-from-scratch.git",
+  "commit": "28769e19032a309a219e4bc4eb2c7dd4e37fef17",
+  "imported_files": 361,
+  "imported_worktree_bytes": 7434943,
+  "source_method": "Codeload ZIP pinned to exact Git commit SHA",
+  "git_lfs_objects_downloaded": false,
+  "pretrained_weights_activated": false
+}

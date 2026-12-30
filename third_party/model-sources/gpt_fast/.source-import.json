@@ -1,0 +1,10 @@
+{
+  "name": "gpt-fast",
+  "repository": "https://github.com/meta-pytorch/gpt-fast.git",
+  "commit": "6ecad9b5b6b987d17ac4303965545873d0192086",
+  "imported_files": 29,
+  "imported_worktree_bytes": 159592,
+  "source_method": "Codeload ZIP pinned to exact Git commit SHA",
+  "git_lfs_objects_downloaded": false,
+  "pretrained_weights_activated": false
+}
