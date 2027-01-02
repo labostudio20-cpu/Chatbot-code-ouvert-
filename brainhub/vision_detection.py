@@ -86,7 +86,9 @@ def load_coco_dataset(annotation_file: str | Path, image_root: str | Path) -> di
             invalid_annotations += 1
             continue
         image_id, category_id, bbox = item.get("image_id"), item.get("category_id"), item.get("bbox")
-        if image_id not in image_map or category_id not in category_to_index:
+        if (isinstance(image_id, bool) or not isinstance(image_id, int)
+                or isinstance(category_id, bool) or not isinstance(category_id, int)
+                or image_id not in image_map or category_id not in category_to_index):
             invalid_annotations += 1
             continue
         if item.get("iscrowd", 0):
