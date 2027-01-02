@@ -45,7 +45,8 @@ class BrainHubHandler(BaseHTTPRequestHandler):
         self._send(404, {"error": "Route inconnue"})
 
     def do_POST(self):
-        if self.path not in {"/chat", "/vision", "/workspace", "/generate", "/transform", "/translate"}:
+        routes = {"/chat", "/vision", "/vision-detect", "/workspace", "/generate", "/transform", "/translate"}
+        if self.path not in routes:
             self._send(404, {"error": "Route inconnue"})
             return
         try:
@@ -53,7 +54,8 @@ class BrainHubHandler(BaseHTTPRequestHandler):
         except ValueError:
             self._send(400, {"error": "Content-Length invalide"})
             return
-        limit = MAX_IMAGE_BYTES * 2 if self.path in {"/vision", "/transform"} else 256_000
+        image_routes = {"/vision", "/vision-detect", "/transform"}
+        limit = MAX_IMAGE_BYTES * 2 if self.path in image_routes else 256_000
         if length <= 0 or length > limit:
             self._send(413, {"error": "Taille de requête invalide ou trop grande"})
             return
@@ -79,25 +81,20 @@ class BrainHubHandler(BaseHTTPRequestHandler):
             try:
                 from generation_d_images_agent import generate_image, save_generation
                 image_bytes, metadata = generate_image(
-                    prompt, width, height,
-                    engine=payload.get("engine", "auto"),
-                    seed=payload.get("seed"),
+                    prompt, width, height, engine=payload.get("engine", "auto"), seed=payload.get("seed"),
                 )
                 metadata = {**metadata, "gallery": save_generation(image_bytes, prompt, metadata)}
             except (TypeError, ValueError) as exc:
                 self._send(400, {"error": str(exc)})
                 return
             self._send(200, {
-                "type": "image/png",
-                "filename": "brainhub-procedural.png",
-                "data_base64": base64.b64encode(image_bytes).decode("ascii"),
-                "metadata": metadata,
+                "type": "image/png", "filename": "brainhub-procedural.png",
+                "data_base64": base64.b64encode(image_bytes).decode("ascii"), "metadata": metadata,
             })
             return
 
         if self.path == "/transform":
-            encoded = payload.get("image_base64")
-            prompt = payload.get("prompt")
+            encoded, prompt = payload.get("image_base64"), payload.get("prompt")
             filename = payload.get("filename", "image")
             if not isinstance(encoded, str) or len(encoded) > limit:
                 self._send(400, {"error": "image_base64 invalide"})
@@ -116,16 +113,13 @@ class BrainHubHandler(BaseHTTPRequestHandler):
                 self._send(503, {"error": str(exc)})
                 return
             self._send(200, {
-                "type": "image/png",
-                "filename": "brainhub-transformed.png",
-                "data_base64": base64.b64encode(transformed).decode("ascii"),
-                "metadata": metadata,
+                "type": "image/png", "filename": "brainhub-transformed.png",
+                "data_base64": base64.b64encode(transformed).decode("ascii"), "metadata": metadata,
             })
             return
 
         if self.path == "/translate":
-            text_value = payload.get("text")
-            target_language = payload.get("target_language")
+            text_value, target_language = payload.get("text"), payload.get("target_language")
             if not isinstance(text_value, str) or not text_value.strip() or len(text_value) > 2000:
                 self._send(400, {"error": "Le champ text doit contenir 1 à 2 000 caractères"})
                 return
@@ -144,23 +138,19 @@ class BrainHubHandler(BaseHTTPRequestHandler):
                 self._send(400, {"error": "Le champ message doit être du texte (12 000 caractères max)"})
                 return
             result = self.brain.answer(
-                message, payload.get("conversation_id"),
-                image_engine=payload.get("image_engine", "auto"),
+                message, payload.get("conversation_id"), image_engine=payload.get("image_engine", "auto"),
             )
             self._send(200, {
                 "answer": result.answer, "conversation_id": result.conversation_id,
                 "agents": result.agents, "confidence": result.confidence, "mode": result.mode,
                 "artifacts": result.artifacts,
-                "evidence": [
-                    {"title": hit.title, "source": hit.source, "score": hit.score}
-                    for hit in result.evidence
-                ],
+                "evidence": [{"title": hit.title, "source": hit.source, "score": hit.score}
+                             for hit in result.evidence],
             })
             return
 
         if self.path == "/workspace":
-            action = payload.get("action")
-            path = payload.get("path", ".")
+            action, path = payload.get("action"), payload.get("path", ".")
             workspace = Workspace()
             try:
                 if action == "list":
@@ -186,14 +176,20 @@ class BrainHubHandler(BaseHTTPRequestHandler):
             self._send(200, result)
             return
 
-        encoded = payload.get("image_base64")
-        filename = payload.get("filename", "image")
+        encoded, filename = payload.get("image_base64"), payload.get("filename", "image")
         if not isinstance(encoded, str) or len(encoded) > limit:
             self._send(400, {"error": "image_base64 invalide"})
             return
         try:
             image_bytes = base64.b64decode(encoded, validate=True)
-            result = analyze_image(image_bytes, str(filename)[:200])
+            if self.path == "/vision-detect":
+                from .vision_detection import detect_objects
+                result = detect_objects(
+                    image_bytes, str(filename)[:200],
+                    confidence_threshold=payload.get("confidence_threshold", 0.35),
+                )
+            else:
+                result = analyze_image(image_bytes, str(filename)[:200])
         except (ValueError, base64.binascii.Error) as exc:
             self._send(400, {"error": str(exc)})
             return
